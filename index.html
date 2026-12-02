@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="eekBeek">
+<meta name="theme-color" content="#f7f5ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0d0f" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>eekBeek</title>
+<style>
+/* ---------- colour themes ----------
+   --pri      accent fill (pastel blue #B3EBF2)
+   --pri-ink  text drawn on the accent fill
+   --pri-text accent used for text/icons on the page background (darker in light mode for legibility)
+   --mark     colour of the spine watermark on subpages; --mark-op its opacity */
+:root{
+  --bg:#f7f5ee;--card:#ffffff;--ink:#13292f;--muted:#5a6a6f;--line:#e3e0d6;
+  --pri:#B3EBF2;--pri-ink:#0b3038;--pri-soft:#e3f6f9;--pri-text:#1d7684;
+  --warn:#8a5200;--warn-soft:#fdf1dc;--bad:#b42318;--bad-soft:#fde8e6;--ok:#1f7a3a;--ok-soft:#e5f4ea;
+  --mark:#5cc3d2;--mark-op:.34;--card-a:84%;--logo:#3f9199;
+  --r:16px;--shadow:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);
+  --serif:ui-serif,"New York","Iowan Old Style",Georgia,serif;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#0d0d0f;--card:#1c1c1e;--ink:#f2f2f5;--muted:#a0a0a8;--line:#2e2e33;
+  --pri:#B3EBF2;--pri-ink:#0b3038;--pri-soft:#1f3135;--pri-text:#B3EBF2;
+  --warn:#f0b45a;--warn-soft:#33270f;--bad:#ff8a80;--bad-soft:#3a1a17;--ok:#6fcf8f;--ok-soft:#15301f;
+  --mark:#B3EBF2;--mark-op:.16;--card-a:86%;--logo:#B3EBF2;--shadow:none;color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0d0d0f;--card:#1c1c1e;--ink:#f2f2f5;--muted:#a0a0a8;--line:#2e2e33;
+  --pri:#B3EBF2;--pri-ink:#0b3038;--pri-soft:#1f3135;--pri-text:#B3EBF2;
+  --warn:#f0b45a;--warn-soft:#33270f;--bad:#ff8a80;--bad-soft:#3a1a17;--ok:#6fcf8f;--ok-soft:#15301f;
+  --mark:#B3EBF2;--mark-op:.16;--card-a:86%;--logo:#B3EBF2;--shadow:none;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-text-size-adjust:100%;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+a{color:var(--pri-text)}
+h1,h2,h3{line-height:1.2;margin:0}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);
+  padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line)}
+.top-in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:8px 10px}
+.top h1{flex:1;font-size:17px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1.brand{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;justify-content:center;gap:6px}
+.brandmark{width:14px;height:28px;background:var(--logo);-webkit-mask:url(icons/spine-mark.png) center/contain no-repeat;mask:url(icons/spine-mark.png) center/contain no-repeat}
+.iconbtn{width:40px;height:40px;border:0;background:none;color:var(--pri-text);display:grid;place-items:center;border-radius:10px;padding:0}
+.iconbtn svg{width:24px;height:24px}
+.sp{width:40px}
+.wrap{max-width:680px;margin:0 auto;padding:14px 14px 0;position:relative;z-index:1}
+.mark{position:fixed;z-index:0;pointer-events:none;right:-6vw;top:50%;transform:translateY(-42%);height:78vh;aspect-ratio:275/564;max-width:62vw;
+  background:var(--mark);opacity:var(--mark-op);-webkit-mask:url(icons/spine-mark.png) center/contain no-repeat;mask:url(icons/spine-mark.png) center/contain no-repeat}
+.testbar{background:var(--warn-soft);color:var(--warn);font-size:13px;font-weight:600;text-align:center;padding:6px 10px;display:flex;gap:8px;justify-content:center;align-items:center}
+.testbar button{border:1px solid currentColor;background:none;color:inherit;border-radius:8px;font:600 12px inherit;font-family:inherit;padding:3px 8px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hello{font-family:var(--serif);font-size:30px;font-weight:600;margin:10px 2px 2px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 2px 14px;font-size:17px}
+.card{background:color-mix(in srgb,var(--card) var(--card-a),transparent);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:0 0 12px;box-shadow:var(--shadow)}
+.card h2{font-size:18px;margin:0 0 8px}
+.card h3{font-size:16px;margin:12px 0 6px}
+.muted{color:var(--muted)} .small{font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tile{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:14px;min-height:104px;color:var(--ink);font:inherit;box-shadow:var(--shadow);cursor:pointer}
+.tile .ic{width:38px;height:38px;border-radius:11px;background:var(--pri-soft);color:var(--pri-text);display:grid;place-items:center}
+.tile b{font-size:16px} .tile span{font-size:13px;color:var(--muted)}
+.tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;min-height:64px}
+.tile.hl{background:var(--pri);color:var(--pri-ink);border-color:transparent}
+.tile.hl .ic{background:rgba(255,255,255,.45);color:var(--pri-ink)}
+.tile.hl span{color:inherit;opacity:.8}
+.tile.hl.wide{min-height:84px}.tile.hl.wide .ic{width:48px;height:48px}
+.tile.editing{cursor:default;border-style:dashed}
+.tile .seg{margin-top:auto}.tile.wide .seg{margin:0 0 0 auto}
+.tile .seg button{padding:6px 10px;font-size:13px}
+.tile.hl .seg button:not(.on){background:rgba(255,255,255,.55);color:var(--pri-ink)}
+.stat{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.stat:last-child{border-bottom:0} .stat b{text-align:right}
+.info{border:0;background:none;color:var(--pri-text);width:24px;height:24px;border-radius:50%;padding:0;display:inline-grid;place-items:center;vertical-align:middle;font:700 13px/1 inherit;font-family:inherit;margin-left:2px}
+.info span{width:18px;height:18px;border-radius:50%;border:1.6px solid currentColor;display:grid;place-items:center;font-size:11px;font-style:italic;font-family:var(--serif)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 16px;font:600 16px/1.2 inherit;font-family:inherit;
+  background:var(--pri);color:var(--pri-ink);cursor:pointer;text-decoration:none;min-height:46px}
+.btn.block{display:flex;width:100%}
+.btn.sec{background:var(--pri-soft);color:var(--pri-text)}
+.btn.ghost{background:transparent;color:var(--pri-text);border:1px solid var(--line)}
+.btn.bad{background:var(--bad);color:#fff} .btn.warnb{background:var(--warn);color:#fff}
+:root[data-theme=dark] .btn.bad{color:#1a0503}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.bad{color:#1a0503}}
+.btn.sm{padding:8px 12px;min-height:36px;font-size:14px;border-radius:10px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>.btn{flex:1 1 auto}
+.stack>*+*{margin-top:10px}
+.note{border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px}
+.note b{display:block;margin-bottom:2px}
+.n-bad{background:var(--bad-soft);color:var(--bad)} .n-bad *{color:inherit}
+.n-warn{background:var(--warn-soft);color:var(--warn)}
+.n-ok{background:var(--ok-soft);color:var(--ok)}
+.n-info{background:var(--pri-soft);color:var(--ink)}
+.n-bad ul,.n-warn ul{margin:6px 0 0;padding-left:20px;color:var(--ink)}
+ul.clean{list-style:none;margin:0;padding:0}
+ul.clean li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+ul.clean li:last-child{border-bottom:0}
+ul.dots{margin:4px 0 0;padding-left:20px} ul.dots li{margin:4px 0}
+.tag{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:7px;font-weight:700;font-size:14px;margin-top:1px}
+.t-do{background:var(--ok-soft);color:var(--ok)} .t-dont{background:var(--bad-soft);color:var(--bad)}
+label.f{display:block;margin:10px 0 4px;font-size:14px;font-weight:600;color:var(--muted)}
+input,select,textarea{width:100%;font:16px/1.3 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;-webkit-appearance:none;appearance:none}
+input[type=range]{padding:0;border:0;background:none;-webkit-appearance:auto;appearance:auto;accent-color:var(--pri-text)}
+textarea{min-height:84px;resize:vertical}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--pri-text);-webkit-appearance:auto;appearance:auto;margin:1px 0 0}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg);cursor:pointer}
+.opt.on{border-color:var(--pri-text);background:var(--pri-soft)}
+.opt.done span{color:var(--muted);text-decoration:line-through}
+.yn{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)}
+.yn p{margin:0 0 4px}.yn .h{font-size:13px;color:var(--muted);margin:0 0 8px}
+.yn .row button{flex:1}
+.ynb{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px;font:600 16px inherit;font-family:inherit}
+.ynb.y.on{background:var(--ok);color:#fff;border-color:var(--ok)} .ynb.n.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.steps{display:flex;gap:4px;margin:2px 0 14px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)} .steps i.on{background:var(--pri-text)}
+.stepname{font-size:13px;color:var(--muted);margin:-8px 0 12px;text-transform:uppercase;letter-spacing:.06em}
+.timer{text-align:center;padding:10px 0 4px}
+.timer .clock{font:600 64px/1 ui-rounded,-apple-system,system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.timer .lbl{color:var(--muted);margin-top:6px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:14px 0 6px}
+.bar>i{display:block;height:100%;background:var(--pri);width:0;transition:width .5s linear}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;font-size:14px;min-width:100%}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+td.wrapcell{white-space:normal;min-width:160px}
+th{background:var(--pri-soft);position:sticky;top:0;font-weight:600}
+tbody tr{cursor:pointer}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px inherit;font-family:inherit}
+.tabs button.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+details.acc{background:color-mix(in srgb,var(--card) var(--card-a),transparent);border:1px solid var(--line);border-radius:var(--r);margin:0 0 10px;box-shadow:var(--shadow)}
+details.acc>summary{list-style:none;padding:14px 16px;font-weight:600;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"›";font-size:22px;color:var(--muted);transition:transform .2s}
+details.acc[open]>summary::after{transform:rotate(90deg)}
+details.acc>.in{padding:0 16px 14px}
+.x{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;padding:2px 6px;margin-left:auto;flex:none}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.seg button{border:0;background:var(--bg);color:var(--ink);padding:10px 12px;font:600 14px inherit;font-family:inherit}
+.seg button.on{background:var(--pri);color:var(--pri-ink)}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.sheet{background:var(--card);border-radius:20px;padding:18px;width:100%;max-width:560px;max-height:88vh;overflow:auto}
+.sheet h2{font-size:20px;margin-bottom:8px}
+.alarm h2{font-size:26px;text-align:center}.alarm p{text-align:center}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.alarm .bell{font-size:54px;text-align:center;animation:pulse 1s infinite}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);
+  padding:10px 16px;border-radius:12px;font-size:15px;z-index:60;transition:transform .25s;max-width:90vw;opacity:0;visibility:hidden}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
+[hidden]{display:none!important}
+.figure{display:block;margin:0 auto;max-width:260px;width:100%}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kv>div{min-width:0}
+.boxitem{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--bg)}
+.quote{font-family:var(--serif);font-size:17px;border-left:3px solid var(--pri);padding:4px 0 4px 12px;margin:6px 0 10px}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--pri-soft);color:var(--pri-text)}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin:20px 8px 0}
+.links a{display:inline-block;margin:4px 10px 0 0;font-size:14px}
+.vax li{display:block!important}
+.pw{display:flex;gap:6px}.pw input{flex:1;min-width:0}
+.status{font-size:13px;color:var(--muted);margin-top:6px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="scanInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="restoreInput" accept=".json,.xlsx,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+<script src="officecrypto.js"></script>
+<script>
+'use strict';
+/* =========================================================================
+   eekBeek — single-file PWA for Amgevita (adalimumab) injections.
+   All data is stored on this device (localStorage). Nothing is sent anywhere
+   unless Google Sheets copy or e-mailed backups are switched on in Settings.
+   ========================================================================= */
+const APP_NAME = 'eekBeek';
+const APP_VERSION = '1.2.0';
+const MODE_KEY = 'eekbeek-mode';
+// Practice mode (Settings, or ?test=1): 20-second timers and a SEPARATE practice data store.
+const TEST = /[?&]test=1/.test(location.search) || localStorage.getItem(MODE_KEY) === 'test';
+const WARM_MS  = (TEST ? 20 : 30 * 60) * 1000;
+const MON_MS   = (TEST ? 20 : 30 * 60) * 1000;
+const EARLY_MS = (TEST ? 10 : 15 * 60) * 1000;
+
+/* ---------- utilities ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayISO = () => isoOf(new Date());
+const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const parseISO = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const addDays = (iso, n) => { const d = parseISO(iso); d.setDate(d.getDate() + n); return isoOf(d); };
+const daysBetween = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 86400000);
+const fmtDate = iso => iso ? parseISO(iso).toLocaleDateString('en-SG', {weekday:'short', day:'numeric', month:'short', year:'numeric'}) : '';
+const fmtShort = iso => iso ? parseISO(iso).toLocaleDateString('en-SG', {weekday:'short', day:'numeric', month:'short'}) : '';
+const isValidISO = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+const clone = o => JSON.parse(JSON.stringify(o));
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600); }
+function tel(num) { return (num || '').replace(/[^\d+]/g, ''); }
+
+/* ---------- state ---------- */
+const KEY = TEST ? 'eekbeek-practice-v1' : 'eekbeek-v1';
+const DEFAULT = {
+  settings: { name:'Yaxuan', theme:'auto', reminderTime:'20:00', doseDayReminder:true,
+    contacts:{ rheum:'', nurse:'', pharmacy:'', gp:'' },
+    scriptUrl:'', scriptToken:'', sheetSync:false, sheetUrl:'', emailBackup:false, backupPassword:'',
+    useShortcut:false, shortcutName:'eekBeek 30 min' },
+  injections:[], prescriptions:[], holds:[], notes:[], lifestyle:null, flow:null,
+  flarePlan:{ signs:'', meds:'', helps:'', contact:'' }, travel:{ checked:{}, custom:[] },
+  backup:{ lastAt:0, status:'', dirty:false },
+  drafts:{ rx:null, hold:null }, syncQueue:[], ui:{ hideInstall:false, logTab:'inj' }
+};
+// one-time move of data saved under the app's earlier working name
+try { if (!TEST && !localStorage.getItem(KEY) && localStorage.getItem('amgevita-care-v1')) localStorage.setItem(KEY, localStorage.getItem('amgevita-care-v1')); } catch (e) {}
+function load() {
+  let raw = null; try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  const s = clone(DEFAULT);
+  if (raw && typeof raw === 'object') {
+    Object.assign(s, raw);
+    s.settings = Object.assign(clone(DEFAULT.settings), raw.settings || {});
+    s.settings.contacts = Object.assign(clone(DEFAULT.settings.contacts), (raw.settings || {}).contacts || {});
+    s.drafts = Object.assign(clone(DEFAULT.drafts), raw.drafts || {});
+    s.ui = Object.assign(clone(DEFAULT.ui), raw.ui || {});
+    s.flarePlan = Object.assign(clone(DEFAULT.flarePlan), raw.flarePlan || {});
+    s.travel = Object.assign(clone(DEFAULT.travel), raw.travel || {});
+    s.backup = Object.assign(clone(DEFAULT.backup), raw.backup || {});
+    if (raw.settings && raw.settings.syncUrl && !s.settings.scriptUrl) { s.settings.scriptUrl = raw.settings.syncUrl; s.settings.scriptToken = raw.settings.syncToken || ''; s.settings.sheetSync = true; }
+    for (const k of ['injections','prescriptions','holds','notes','syncQueue']) if (!Array.isArray(s[k])) s[k] = [];
+  }
+  return s;
+}
+let S = load();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { alert('Could not save — your phone storage may be full. Export a backup from My Logs.'); }
+}
+
+/* ---------- domain helpers ---------- */
+const SITES = ['Left front thigh', 'Right front thigh', 'Left abdomen', 'Right abdomen'];
+const byDateDesc = (a, b) => ((b.date || '') + (b.time || '')).localeCompare((a.date || '') + (a.time || ''));
+const lastInj = () => [...S.injections].filter(i => i.date).sort(byDateDesc)[0] || null;
+const lastSite = () => { const l = [...S.injections].filter(i => i.site).sort(byDateDesc)[0]; return l ? l.site : null; };
+function suggestedSite() { const l = lastSite(); const i = SITES.indexOf(l); return i < 0 ? SITES[0] : SITES[(i + 1) % SITES.length]; }
+function nextDue() { const l = lastInj(); return l ? addDays(l.date, 14) : null; }
+/* Pens in hand = (pens already in hand at the last collection + pens received then)
+   minus injections logged after that collection. Both numbers are confirmed by the user when recording a collection. */
+const rxOrder = (a, b) => (a.date || '').localeCompare(b.date || '') || ((a.ts || 0) - (b.ts || 0));
+const lastRx = () => [...S.prescriptions].sort(rxOrder).pop() || null;
+function injAfterRx(i, rx) {
+  if ((i.date || '') > (rx.date || '')) return true;
+  return i.date === rx.date && i.ts && rx.ts && i.ts > rx.ts;
+}
+function penStock() {
+  const rx = lastRx(); if (!rx) return null;
+  const used = S.injections.filter(i => injAfterRx(i, rx)).length;
+  return Math.max(0, (+rx.pensBefore || 0) + (+rx.pens || 0) - used);
+}
+/* Booklet rule: collect the next prescription while ONE dose is still in hand.
+   With T pens in hand after collecting, injections fall on base, base+14, …; after the (T-1)th injection
+   (base + 14×(T-2)) only one pen is left, so the reminder is the next morning. */
+function rxBase(dateCollected) { const nd = nextDue(); return nd && nd > dateCollected ? nd : dateCollected; }
+function rxReminderDate(dateCollected, totalPens, base) {
+  base = base || rxBase(dateCollected); const T = +totalPens || 0;
+  return T >= 2 ? addDays(base, 14 * (T - 2) + 1) : dateCollected;
+}
+const rxSupplyEnd = (base, totalPens) => addDays(base, 14 * (+totalPens || 0));
+function boxesToText(boxes) { return (boxes || []).map(b => [b.gtin, b.lot, b.expiry, b.serial].map(x => x || '').join(' | ')).join('\n'); }
+function textToBoxes(t) { return String(t || '').split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => { const [gtin, lot, expiry, serial] = l.split('|').map(x => (x || '').trim()); return {gtin, lot, expiry, serial}; }); }
+
+/* =========================================================================
+   CONTENT (from the Amgevita care booklet, Nov 2026)
+   ========================================================================= */
+const CHECKS = [
+  {t:'I feel well today: no fever (38 °C or higher), chills, or feeling generally unwell.', h:'A mild cold without fever is often OK. If unsure, ask the clinic.', r:'Fever or active infection'},
+  {t:'I have no active infection: chest, urinary, skin, dental, gut, or a wound that is red, hot or oozing.', r:'Fever or active infection'},
+  {t:'I have not started antibiotics for a new infection in the last few days (or the clinic has told me it is OK to inject).', r:'Antibiotics for a new infection'},
+  {t:'I have not had a live vaccine recently, and none is planned.', h:'The Vaccinations page lists which vaccines are live.', r:'Live vaccine needed'},
+  {t:'I have no surgery, dental extraction or implant in the next 2–4 weeks that my surgeon/dentist and clinic do not know about.', r:'Planned surgery'},
+  {t:'I am not pregnant or planning a pregnancy without having discussed it with my rheumatologist.', r:'Pregnancy or planning one'},
+  {t:'I have had no recent close contact with TB, chickenpox, shingles or measles (or I have reported it and been told to continue).', h:'Report any exposure to occupational health and the clinic.', r:'Exposure to chickenpox, shingles, measles or TB'},
+  {t:'I have no shingles rash or severe cold-sore outbreak right now.', r:'Severe shingles or cold-sore outbreak'},
+  {t:'I have none of the serious warning signs, e.g. chest pain, breathlessness, new numbness or weakness, yellow skin or eyes, a cough lasting over 3 weeks, or unexplained weight loss.', h:'The full list is on the Side Effects page.', r:'Serious side effect'},
+  {t:'I did not have an allergic reaction (face or lip swelling, hives, breathing trouble) after my last injection.', r:'Serious side effect'},
+];
+const HOLD_REASONS = ['Fever or active infection','Antibiotics for a new infection','Mild cold (clinic advised to hold)','Planned surgery','Dental extraction or implant','Exposure to chickenpox, shingles, measles or TB','Severe shingles or cold-sore outbreak','Live vaccine needed','Pregnancy or planning one','Serious side effect','No pens available / supply issue','Travelling / away from home','Other'];
+const ADVISERS = ['Rheumatologist','Rheumatology nurse','GP / other doctor','Surgeon or dentist','Pharmacist','My own decision (will tell the clinic)','Other'];
+
+const SITECARE = {
+  intro:'Mild redness, itch, swelling or bruising usually settles within 3–5 days. A site that gets worse after 2 days, spreads, or comes with fever may be infected and needs a doctor.',
+  prevent:['Let the pen warm up before injecting: cold liquid stings more.','Let the alcohol swab dry completely before injecting (wet alcohol stings).','Rotate sites every dose; the app suggests the next site and keeps the site log.','Inject at least 3 cm from the last spot. Abdomen: at least 5 cm from the navel.','Avoid skin that is bruised, tender, red, hard, scarred, stretch-marked, or has psoriasis plaques.','Hold the pen still for the full 15 seconds to avoid bruising.','Optional: a cloth-wrapped ice pack for 1–2 minutes before injecting numbs the area.'],
+  ease:['Cold compress (wrapped) for 10–15 minutes, a few times a day for 24–48 hours.','Do not rub or scratch the site; wear loose clothing over it.','For itch: an oral antihistamine or mild hydrocortisone cream may help; ask the pharmacist first.','Paracetamol for soreness if needed.','Photograph any reaction on day 1 and day 3 to show the clinic (add a note in Notes).'],
+  infection:['Redness or swelling spreading beyond about 5 cm, or worse after 48 hours','Increasing pain, heat, pus, or a growing hard lump','Red streaks spreading from the site','Fever or feeling unwell'],
+};
+
+/* Lifestyle: a leading "!" marks a don't. */
+const LIFE = [
+ {id:'hygiene', name:'Hygiene', intro:'Adalimumab lowers defences against infection, especially TB, fungal and food-borne infections, so daily habits are the main safety layer.', items:[
+  'Hand hygiene before eating, after the toilet, after public transport, and between every patient.',
+  'Clean and cover cuts, grazes and blisters promptly; watch them for 48 hours.',
+  'Brush twice daily, floss, and have a dental review every 6 months.',
+  'Moisturise hands to prevent cracks from frequent washing.',
+  "!Don't share razors, towels or water bottles.",
+  'Wear gloves for gardening, cleaning pet cages or litter, and handling soil.']},
+ {id:'diet', name:'Diet and food safety', items:[
+  'Eat a balanced diet leaning anti-inflammatory: vegetables, fruit, whole grains, oily fish, nuts, olive oil.',
+  'Get enough calcium, vitamin D and protein; ask about a vitamin D test.',
+  'Keep a healthy weight: excess weight reduces response to TNF blockers.',
+  '!Avoid raw or undercooked meat, eggs and seafood (raw oysters, half-boiled eggs), unpasteurised milk and soft cheeses, and food left out for hours.',
+  'Wash fruit and vegetables well; be cautious with food that has been sitting out.',
+  '!Limit alcohol, especially if also on methotrexate.',
+  "!Don't smoke or vape: it worsens SpA, reduces drug response and raises infection risk.",
+  'Check with the pharmacist before taking herbal remedies or supplements.']},
+ {id:'activity', name:'Activity and exercise', intro:'Staying active is part of SpA treatment; the drug works best with movement.', items:[
+  'Daily mobility and stretching for spine, hips and chest expansion.',
+  'Aerobic exercise and strength work, about 150 minutes a week if tolerated.',
+  'Take posture breaks during clinical work; use good manual-handling technique and hoists.',
+  'Swim only in well-chlorinated pools.',
+  "!Don't swim with open wounds; avoid lakes, rivers and hot tubs of uncertain hygiene.",
+  'Ease off during a flare or infection, then return gradually.',
+  'Sun protection: SPF 30+, hat, shade (small raised skin cancer risk).']},
+ {id:'travel', name:'Places and travel', items:[
+  'Check destinations for TB, malaria, dengue, typhoid, hepatitis A and yellow fever; see a travel clinic 6–8 weeks ahead.',
+  '!No yellow fever vaccine (it is live); ask for an exemption letter if needed.',
+  'Dengue: use repellent and long sleeves, and seek early care for fever (year-round in Singapore).',
+  '!Avoid caves, bird or bat droppings, construction dust and soil-heavy areas (fungal risk).',
+  '!Avoid farms and petting zoos, or wash hands thoroughly afterwards.',
+  'Consider a mask in crowded indoor places during outbreak season.',
+  'Carry the Patient Reminder Card and medication list when travelling.']},
+ {id:'pens', name:'Pen storage and travelling with pens', items:[
+  'Store pens in the fridge at 2–8 °C, in the original carton (protects from light).',
+  'Keep pens in the main body of the fridge, not the door or against the back wall (freezing risk).',
+  '!Never freeze a pen; discard one that has been frozen, even if thawed.',
+  'Room temperature is allowed once: up to 25 °C for up to 14 days. Write the date taken out on the carton.',
+  "!Don't return a pen to the fridge once it has been kept at room temperature.",
+  '!Never leave pens in a car, in the sun, or in a hot bag; a pen kept out needs air-conditioning or a cool pack.',
+  'Use a fridge thermometer and check it after power cuts.',
+  'Keep pens out of children’s reach.',
+  'Travel: insulated cool bag with ice packs, with the pen not touching the ice.',
+  'Flights: hand luggage only (the hold can freeze); carry a doctor’s letter and prescription.',
+  'Check the hotel room has a fridge; request one in advance.',
+  'Bring a small travel sharps container.',
+  'Plan dose dates around the trip; carry a spare dose only if the clinic agrees.']},
+ {id:'work', name:'At work: hospital physiotherapist', items:[
+  'Tell occupational health you are immunosuppressed; ask about the policy for staff on biologics.',
+  'Strict standard precautions with every patient; full PPE as per isolation signage.',
+  'Where possible, avoid patients with suspected TB, chickenpox, disseminated shingles, measles, or flu/COVID, or wear an N95.',
+  'Report any unprotected exposure to TB, chickenpox, shingles or measles promptly (some need preventive treatment within days).',
+  'Cover any break in the skin with a waterproof dressing.',
+  'Know your staff TB screening schedule; the rheumatologist may want yearly checks.',
+  "!Don't work through a fever: staying home protects you and your patients.",
+  'Hospital staff vaccine drives: tell occupational health you cannot receive live vaccines.']},
+ {id:'monitoring', name:'Monitoring and reviews', items:[
+  'TB screening (IGRA blood test / chest X-ray) before starting and as advised; possibly yearly given hospital work.',
+  'Hepatitis B and C, and HIV screening before starting.',
+  'Blood tests as scheduled (blood count, liver and kidney function, CRP/ESR).',
+  'Rheumatology review every 3–6 months: bring symptom notes, BASDAI/BASFI scores and your logs from this app.',
+  'Yearly skin check; report new or changing spots.',
+  'Routine cancer screening on time (cervical, breast, bowel as age-appropriate).',
+  'Prompt eye check for a red, painful, light-sensitive eye (uveitis is common with SpA).',
+  'Bone density check if advised.']},
+ {id:'benefit', name:'Getting the most benefit', items:[
+  'Inject on time: set two reminders (the day before and the day).',
+  'Keep up exercise and physiotherapy: the drug works best with movement.',
+  "!Don't smoke; keep a healthy weight.",
+  'Report symptoms returning before the next dose (end-of-dose wear-off).',
+  'Ask before switching brands: adalimumab biosimilars differ in pen design and ingredients.',
+  '!Never stop long-term on your own; holding a single dose during an active infection is standard.']},
+ {id:'pregnancy', name:'Pregnancy and breastfeeding', items:[
+  'Discuss plans early, ideally before trying to conceive.',
+  'Adalimumab is often continued in pregnancy and considered compatible with breastfeeding; third-trimester timing is individual.',
+  'Tell the baby’s doctor about exposure.',
+  '!Baby exposed in late pregnancy: no live vaccines (e.g. BCG, rotavirus) in the first months without paediatric advice.']},
+ {id:'surgery', name:'Surgery and procedures', items:[
+  'Tell the surgeon and anaesthetist well in advance.',
+  'Plan the dosing gap with the rheumatologist.',
+  'Watch wounds closely for infection afterwards.',
+  'Dentist: mention adalimumab before extractions, implants or deep cleaning.']},
+ {id:'wellbeing', name:'Wellbeing, costs and supply', items:[
+  'Flag low mood, poor sleep or burnout at reviews; chronic illness plus shift work is tiring.',
+  'Ask the pharmacy about Amgevita patient support (injection training, reminders, sharps bins).',
+  'Ask about subsidies (e.g. MediShield Life / MediSave claims, MAF) and keep receipts.',
+  'Keep at least one dose in hand before the next collection.',
+  'Carry the Amgevita Patient Reminder Card in your wallet or phone at all times.']},
+];
+const lifeDefaults = t => t.items.map((s, i) => ({id:`${t.id}-${i}`, text:s.replace(/^!/, ''), kind:s.startsWith('!') ? 'dont' : 'do', def:true}));
+
+const COMMON = [
+ ['Injection site redness, itch, swelling, bruising','Cold compress, rotate sites, warm the pen first','Spreads, worse after 48 h, pus or fever'],
+ ['Colds, sinus, sore throat','Rest, fluids, paracetamol, saline rinses; see a GP early','Fever, lasts over 7–10 days, or chest symptoms'],
+ ['Headache','Fluids, rest, paracetamol','Severe, sudden, or with fever or stiff neck'],
+ ['Nausea, abdominal pain','Small light meals, fluids','Persistent vomiting, diarrhoea over 2 days, blood in stool'],
+ ['Rash','Note and photograph it','New scaly patches, widespread or blistering rash, facial butterfly rash with joint pain'],
+ ['Tiredness','Pace activity, sleep routine; check anaemia and vitamin D','With fever, weight loss or night sweats'],
+ ['Cold sores, mild urinary or fungal skin/nail infection','See a GP early; mention adalimumab','Recurs often or doesn’t clear'],
+ ['Raised liver enzymes (on blood tests)','Limit alcohol; keep blood test dates','Yellow skin or eyes, dark urine'],
+ ['Muscle or joint aches','Usual SpA strategies; may be a flare','New swelling, or with rash and fever'],
+];
+const EMERG = [
+ 'Allergic reaction: swelling of face, lips, tongue or throat; trouble breathing or swallowing; wheeze; widespread hives; faintness',
+ 'Chest pain, sudden severe breathlessness, or ankle swelling with breathlessness (heart failure)',
+ 'Sudden weakness or numbness of face or limbs, vision loss, confusion, seizure',
+ 'High fever with stiff neck, severe headache or drowsiness',
+ 'Sepsis signs: fever or very low temperature with fast breathing, fast heartbeat, mottled skin, confusion'];
+const SAMEDAY = [
+ 'Fever ≥ 38 °C, chills, or any infection getting worse',
+ 'TB signs: cough over 3 weeks, coughing blood, night sweats, weight loss, low-grade fever',
+ 'Easy bruising or bleeding, persistent fever, very pale skin',
+ 'Yellow skin or eyes, dark urine, pain under the right ribs (liver, incl. hepatitis B reactivation)',
+ 'New numbness, tingling, vision changes or muscle weakness',
+ 'Butterfly-shaped facial rash with joint pain, worse in sun',
+ 'New lump, persistent swollen gland, unexplained weight loss, or a changing mole or new skin growth',
+ 'Shingles rash (painful band of blisters): antivirals work best within 72 hours',
+ 'Persistent diarrhoea, bloody stool, or severe abdominal pain'];
+const OTHERDOC = [
+ 'Name, dose and schedule; date of the last injection and the next one due (see the home screen)',
+ 'It is a TNF blocker, so fever and inflammation may look milder than the infection really is',
+ 'Other medicines: NSAIDs, methotrexate or sulfasalazine, steroids, supplements',
+ 'TB screening history (date and result; any latent TB treatment)',
+ 'Hepatitis B status',
+ 'Workplace exposure: hospital physiotherapist with patient contact',
+ 'Recent travel, vaccines, or contact with TB, chickenpox, shingles, measles',
+ 'Any planned procedures or surgery',
+ 'Ask: “Should I hold my next injection?” and “Should I tell my rheumatologist?”',
+ 'Ask the pharmacist to check interactions with any new medicine, including over-the-counter flu remedies',
+ 'Dentist: mention it before extractions, implants or deep cleaning',
+ 'Ask for a written note of any diagnosis or antibiotic to pass to the rheumatology clinic'];
+
+const NHS = 'https://www.nhs.uk/vaccinations/', GB = 'https://www.gov.uk/government/publications/';
+const VAX_AVOID = [
+ {n:'MMR (measles, mumps, rubella)', l:[['NHS: MMR vaccine', NHS+'mmr-vaccine/'],['Green Book: measles', GB+'measles-the-green-book-chapter']]},
+ {n:'Varicella / chickenpox', l:[['NHS: chickenpox vaccine', NHS+'chickenpox-vaccine/'],['Green Book: varicella', GB+'varicella-the-green-book-chapter']]},
+ {n:'Live shingles vaccine (Zostavax)', d:'Use Shingrix instead (non-live).', l:[['Green Book: shingles', GB+'shingles-herpes-zoster-the-green-book-chapter-28a']]},
+ {n:'Yellow fever', d:'Ask for an exemption letter if travelling to a country that requires it.', l:[['Green Book: yellow fever', GB+'yellow-fever-the-green-book-chapter-35']]},
+ {n:'BCG (TB vaccine)', l:[['NHS: BCG vaccine', NHS+'bcg-vaccine-for-tuberculosis-tb/'],['Green Book: tuberculosis', GB+'tuberculosis-the-green-book-chapter-32']]},
+ {n:'Oral typhoid capsules (Ty21a)', d:'The injectable typhoid vaccine is non-live and generally safe.', l:[['Green Book: typhoid', GB+'typhoid-the-green-book-chapter-33']]},
+ {n:'Nasal flu spray (LAIV)', d:'Have the flu injection instead.', l:[['Green Book: influenza', GB+'influenza-the-green-book-chapter']]},
+ {n:'Oral polio (OPV)', d:'Inactivated polio (IPV) injection is fine.', l:[['Green Book: polio', GB+'polio-the-green-book-chapter-26']]},
+ {n:'Live oral cholera (Vaxchora)', d:'Dukoral is an inactivated oral cholera vaccine — check with the clinic before assuming either is OK.', l:[['Green Book: cholera', GB+'cholera-the-green-book-chapter-14']]},
+ {n:'Live Japanese encephalitis (Imojev)', d:'Inactivated JE vaccine (Ixiaro) is fine.', l:[['Green Book: Japanese encephalitis', GB+'japanese-encephalitis-the-green-book-chapter-20']]},
+ {n:'Dengue (Dengvaxia, Qdenga)', d:'Both are live; Qdenga is contraindicated in immunocompromised people.', l:[['Green Book: dengue', GB+'dengue-the-green-book-chapter-15a'],['TravelHealthPro: Qdenga guidance','https://travelhealthpro.org.uk/news/763/qdenga-dengue-vaccine-guidance']]},
+];
+const VAX_OK = [
+ {n:'Influenza injection, yearly', d:'Not the nasal spray.', l:[['NHS: flu vaccine', NHS+'flu-vaccine/'],['Green Book: influenza', GB+'influenza-the-green-book-chapter']]},
+ {n:'COVID-19 (mRNA or protein)', d:'As per national advice.', l:[['NHS: COVID-19 vaccine', NHS+'covid-19-vaccine/'],['Green Book: COVID-19', GB+'covid-19-the-green-book-chapter-14a']]},
+ {n:'Shingrix (non-live shingles), 2 doses', d:'Strongly advised.', l:[['CDC: Shingrix in immunocompromised adults','https://www.cdc.gov/shingles/hcp/vaccine-considerations/immunocompromised-adults.html'],['MOH: Shingrix added to NAIS','https://www.moh.gov.sg/newsroom/new-vaccines-against-shingles-and-pneumococcal-disease-added-to-national-adult-immunisation-schedule/']]},
+ {n:'Pneumococcal (PCV20, or PCV15/13 + PPSV23)', l:[['NHS: pneumococcal vaccine', NHS+'pneumococcal-vaccine/'],['Green Book: pneumococcal', GB+'pneumococcal-the-green-book-chapter-25']]},
+ {n:'Hepatitis B', d:'Check immunity first.', l:[['NHS: hepatitis B vaccine', NHS+'hepatitis-b-vaccine/'],['Green Book: hepatitis B', GB+'hepatitis-b-the-green-book-chapter-18']]},
+ {n:'Hepatitis A', l:[['Green Book: hepatitis A', GB+'hepatitis-a-the-green-book']]},
+ {n:'Tdap / tetanus–diphtheria booster', l:[['NHS: Td/IPV booster', NHS+'td-ipv-vaccine-3-in-1-teenage-booster/'],['Green Book: tetanus', GB+'tetanus-the-green-book-chapter-30']]},
+ {n:'HPV', l:[['NHS: HPV vaccine', NHS+'hpv-vaccine/'],['Green Book: HPV', GB+'human-papillomavirus-hpv-the-green-book-chapter-18a']]},
+ {n:'Injectable typhoid (Vi)', l:[['Green Book: typhoid', GB+'typhoid-the-green-book-chapter-33']]},
+ {n:'Inactivated polio (IPV)', l:[['Green Book: polio', GB+'polio-the-green-book-chapter-26']]},
+ {n:'Meningococcal', l:[['NHS: MenACWY vaccine', NHS+'menacwy-vaccine/'],['Green Book: meningococcal', GB+'meningococcal-the-green-book-chapter-22']]},
+ {n:'Rabies', l:[['Green Book: rabies', GB+'rabies-the-green-book-chapter-27'],['TravelHealthPro: rabies','https://travelhealthpro.org.uk/factsheets/rabies']]},
+ {n:'Inactivated Japanese encephalitis (Ixiaro)', l:[['Green Book: Japanese encephalitis', GB+'japanese-encephalitis-the-green-book-chapter-20']]},
+];
+const VAX_GENERAL = [
+ ['Green Book ch. 6: contraindications (live vaccines and immunosuppression)', GB+'contraindications-and-special-considerations-the-green-book-chapter-6'],
+ ['Green Book ch. 7: immunisation with underlying medical conditions', GB+'immunisation-of-individuals-with-underlying-medical-conditions-the-green-book-chapter-7'],
+ ['TravelHealthPro: travellers with immunosuppression', 'https://travelhealthpro.org.uk/factsheets/immunosuppression'],
+ ['Singapore: national adult vaccination schedule (CDA)', 'https://www.cda.gov.sg/public/vaccinations/'],
+ ['Amgevita patient leaflet (emc)', 'https://www.medicines.org.uk/emc/product/15880'],
+];
+
+const PAUSE = [
+ ['Fever or active infection','Hold the dose; see a doctor','Once treated and well, usually after antibiotics (clinic decides)'],
+ ['Antibiotics for a new infection','Usually hold; confirm with the clinic','After the course and symptoms resolve'],
+ ['Mild cold, no fever','Often OK to inject; ask if unsure','—'],
+ ['Planned surgery','Hold; surgery timed at the end of a dosing interval (often 2–4 weeks after the last dose)','About 2 weeks after, once the wound heals without infection'],
+ ['Dental extraction or implant','Ask the clinic; may delay one dose','After the socket heals'],
+ ['Exposure to chickenpox, shingles, measles or TB','Contact the clinic and occupational health promptly; may hold','As advised after review'],
+ ['Severe shingles or cold-sore outbreak','Hold; start antivirals','When lesions have crusted'],
+ ['Live vaccine needed','Stop well before and after (often 3 months each side)','As planned with the clinic'],
+ ['Pregnancy or planning one','Discuss early; often continued, may stop in the third trimester','As agreed with rheumatologist and obstetrician'],
+];
+const PERM = ['Active TB, or a serious or opportunistic infection (sepsis, invasive fungal infection)','Moderate to severe heart failure','Demyelinating disease (e.g. multiple sclerosis, optic neuritis)','New cancer diagnosis or lymphoma','Lupus-like syndrome, severe allergic reaction, or serious liver injury','Loss of effect: ask about drug level and antibody testing before switching','Sustained remission: dose spacing only under supervision'];
+
+const RECUR = [
+ {t:'Yearly flu vaccine', rr:'FREQ=YEARLY'},
+ {t:'Yearly TB screening (if advised)', rr:'FREQ=YEARLY'},
+ {t:'Yearly skin and dental check', rr:'FREQ=YEARLY'},
+ {t:'Check the fridge thermometer', rr:'FREQ=MONTHLY'},
+ {t:'Restock swabs, plasters, sharps container, ice packs', rr:'FREQ=MONTHLY'},
+ {t:'Blood tests before rheumatology review', rr:''},
+ {t:'Book rheumatology review / prescription renewal', rr:''},
+];
+
+/* ---------- Flare action plan ---------- */
+const FLARE = {
+  intro:'A flare is a spell of worse spondyloarthritis symptoms that lasts days to weeks. Most settle with the steps below while you keep taking Amgevita. Go through this plan with your rheumatologist and fill in “My plan” together.',
+  signs:['More back, buttock or neck pain than usual, often worse at night or early morning','Morning stiffness lasting longer than your usual','A new swollen, warm or painful joint (e.g. knee, ankle)','Heel, Achilles or rib/chest-wall pain (enthesitis)','Unusual tiredness'],
+  notFlare:[
+    ['Fever, chills or feeling unwell','Could be an infection, not a flare. Don’t inject; contact the clinic (see Pause Injection).'],
+    ['Red, painful eye, light sensitivity or blurred vision','Possible uveitis: same-day eye check (A&E or eye clinic).'],
+    ['Hot, very swollen joint with fever','Could be a joint infection: same-day doctor.'],
+    ['Back pain with leg weakness or numbness, numbness around the groin, or new bladder/bowel problems','Emergency: call 995 / A&E.'],
+  ],
+  steps:[
+    'Keep your Amgevita injections on schedule unless you are unwell with an infection.',
+    'Use only the pain relief or anti-inflammatory medicines your doctor has agreed for flares, at the prescribed dose.',
+    'Warmth for stiffness (warm shower, heat pack); a wrapped cold pack for a hot, swollen joint.',
+    'Keep moving gently: short, frequent mobility and stretching sessions. Avoid complete bed rest.',
+    'Pace your day: break tasks up, and ask about lighter manual-handling duties at work if needed.',
+    'Sleep: a firm mattress and a thin pillow; stretch before bed.',
+    'Log the flare (button below) so you can show the pattern at your next review.'],
+  call:['It is not settling after about 1–2 weeks (or sooner, if your clinic advised)','Flares are getting more frequent or severe','Symptoms come back every time before your next dose (wear-off)','You need more pain relief than usual, or can’t work'],
+  dont:['Don’t stop, skip or double your Amgevita dose because of a flare','Don’t start steroids or leftover medicines without medical advice','Don’t go over the prescribed dose of anti-inflammatories or painkillers'],
+  areas:['Lower back','Buttocks / hips','Neck','Upper back / chest wall','Heels / Achilles','Knees','Ankles / feet','Other joints','Eyes (see a doctor today)'],
+};
+
+/* ---------- Travel with biologics (packing list; "!" = must-do warning) ---------- */
+const TRAVEL = [
+ {id:'before', name:'6–8 weeks before', items:[
+  'Tell the rheumatology clinic your travel dates and plan which injection dates fall during the trip',
+  'Travel clinic visit for vaccines and advice (non-live vaccines only)',
+  'Collect enough pens for the whole trip (a spare only if the clinic agrees)',
+  'Doctor’s letter: diagnosis, Amgevita, and that you carry pens, needles and a cool bag',
+  'Copy of the prescription (and the generic name: adalimumab)',
+  'Check the destination’s rules for bringing in injectable medicines (embassy or consulate website)',
+  'Travel insurance that covers your condition: declare it',
+  'Confirm the accommodation has a fridge you can use (2–8 °C)']},
+ {id:'pack', name:'Pack in hand luggage', items:[
+  'Pens in their original cartons with the pharmacy label',
+  'Insulated medical cool bag',
+  'Ice or gel packs, wrapped so they never touch the pens',
+  'Small fridge thermometer',
+  'Travel sharps container',
+  'Alcohol swabs, cotton balls or gauze, plasters',
+  'Doctor’s letter and prescription copy',
+  'Amgevita Patient Reminder Card',
+  'Medication list and clinic phone numbers',
+  'Digital thermometer and paracetamol',
+  'Hand sanitiser, insect repellent, SPF 30+ sunscreen',
+  'Insurance details']},
+ {id:'transit', name:'In transit', items:[
+  '!Pens always in hand luggage: the aircraft hold can freeze them',
+  'Tell airport security you carry medicine and needles; show the doctor’s letter',
+  'Keep the cool bag out of the sun and never in a parked car, boot or on the dashboard',
+  'Change the ice packs on long journeys; don’t rely on cabin crew fridges',
+  'If pens might be out of the fridge for long, use the once-only allowance: up to 25 °C for up to 14 days. Write the date on the carton',
+  '!Don’t use a pen that got hotter than 25 °C, was frozen, or was out longer than 14 days: ask a local pharmacy or the clinic']},
+ {id:'there', name:'At your destination', items:[
+  'Put the pens in the fridge (2–8 °C) as soon as you arrive, away from the freezer compartment',
+  'Check the fridge with your thermometer: minibars are often too warm; ask for a kitchen fridge if needed',
+  'Inject on your usual date in local time; ask the clinic about long trips across many time zones',
+  'Put used pens in the travel sharps container and bring it home, or ask a pharmacy to dispose of it',
+  '!Fever or infection abroad: don’t inject; see a doctor and show the Patient Reminder Card',
+  'Save the local emergency number and the nearest hospital']},
+];
+
+/* ---------- icons ---------- */
+const svg = p => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const I = {
+  back: svg('<path d="M15 18l-6-6 6-6"/>'),
+  gear: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'),
+  pen: svg('<path d="M14.5 3.5l6 6M13 5l6 6-8.5 8.5H4.5v-6z"/><path d="M8 10l6 6M3 21l1.5-1.5"/>'),
+  cal: svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/>'),
+  clip: svg('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>'),
+  band: svg('<rect x="1.5" y="8.5" width="21" height="7" rx="3.5" transform="rotate(-40 12 12)"/><path d="M10.5 11.5h.01M13.5 12.5h.01M12 10h.01M12 14h.01"/>'),
+  heart: svg('<path d="M12 20s-7-4.4-9-8.8A4.8 4.8 0 0 1 12 7.5a4.8 4.8 0 0 1 9 3.7C19 15.6 12 20 12 20z"/>'),
+  alert: svg('<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5h.01"/>'),
+  shield: svg('<path d="M12 3l8 3v6c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),
+  pause: svg('<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>'),
+  note: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'),
+  table: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>'),
+  cam: svg('<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.8"/>'),
+  phone: svg('<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/>'),
+  flame: svg('<path d="M12 21c-4 0-7-2.8-7-6.6 0-3.4 2.5-5.4 3.6-8.4.4 1.8 1.4 3 2.6 3.6C11 6.8 12.6 4.4 15 3c-.3 3 1.4 4.6 2.7 6.3A7 7 0 0 1 19 14.4C19 18.2 16 21 12 21z"/><path d="M12 21c-1.7 0-3-1.2-3-2.8 0-1.8 1.6-2.6 2.2-4.2.9 1 2 1.4 2.6 2.6.8 1.6-.1 4.4-1.8 4.4z"/>'),
+  plane: svg('<path d="M10.5 13.5L3 11l1.5-1.5 7.5.5 4.5-4.5a2 2 0 0 1 3 3L15 13l.5 7.5L14 22l-2.5-7.5L8 18v2.5L6.5 22 5 19l-3-1.5L3.5 16H6z"/>'),
+  lock: svg('<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'),
+};
+
+/* =========================================================================
+   CALENDAR (.ics + Google + Outlook)
+   ========================================================================= */
+const icsLocal = d => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+const icsUTC = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const icsEsc = s => String(s || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+function icsFold(line) {
+  const enc = new TextEncoder(); if (enc.encode(line).length <= 74) return line;
+  const out = []; let cur = '';
+  for (const ch of line) { if (enc.encode(cur + ch).length > 73) { out.push(cur); cur = ' ' + ch; } else cur += ch; }
+  out.push(cur); return out.join('\r\n');
+}
+function atLocal(iso, hm) { const d = parseISO(iso); const [h, m] = (hm || '09:00').split(':').map(Number); d.setHours(h || 0, m || 0, 0, 0); return d; }
+function buildICS(events) {
+  const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//eekBeek//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  for (const ev of events) {
+    const end = new Date(ev.start.getTime() + (ev.mins || 15) * 60000);
+    L.push('BEGIN:VEVENT', 'UID:' + uid() + '@eekbeek', 'DTSTAMP:' + icsUTC(new Date()),
+      'DTSTART:' + icsLocal(ev.start), 'DTEND:' + icsLocal(end), 'SUMMARY:' + icsEsc(ev.title),
+      'DESCRIPTION:' + icsEsc(ev.desc), 'CLASS:PRIVATE');
+    if (ev.rrule) L.push('RRULE:' + ev.rrule);
+    L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(ev.title), 'TRIGGER:-PT0M', 'END:VALARM', 'END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  return L.map(icsFold).join('\r\n') + '\r\n';
+}
+function googleLink(ev) {
+  const end = new Date(ev.start.getTime() + (ev.mins || 15) * 60000);
+  const p = new URLSearchParams({action:'TEMPLATE', text:ev.title, details:ev.desc || '', dates:icsLocal(ev.start) + '/' + icsLocal(end)});
+  try { p.set('ctz', Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (e) {}
+  if (ev.rrule) p.set('recur', 'RRULE:' + ev.rrule);
+  return 'https://calendar.google.com/calendar/render?' + p.toString();
+}
+function outlookLink(ev, work) {
+  const end = new Date(ev.start.getTime() + (ev.mins || 15) * 60000);
+  const f = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+  const p = new URLSearchParams({path:'/calendar/action/compose', rru:'addevent', subject:ev.title, body:ev.desc || '', startdt:f(ev.start), enddt:f(end)});
+  return (work ? 'https://outlook.office.com' : 'https://outlook.live.com') + '/calendar/0/deeplink/compose?' + p.toString();
+}
+const CAL = {};
+function calBlock(key, events, label) {
+  CAL[key] = events;
+  const per = events.map((ev, i) => `<div class="small muted" style="margin-top:8px">${esc(ev.title)} — ${esc(ev.start.toLocaleString('en-SG', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}))}${ev.rrule ? ' (repeats)' : ''}</div>
+    <div class="links"><a href="${esc(googleLink(ev))}" target="_blank" rel="noopener">Google Calendar</a><a href="${esc(outlookLink(ev))}" target="_blank" rel="noopener">Outlook.com</a><a href="${esc(outlookLink(ev, true))}" target="_blank" rel="noopener">Outlook (work/school)</a></div>`).join('');
+  return `<div class="stack"><button class="btn block" data-act="cal-ics" data-k="${key}">${I.cal} ${esc(label || 'Add to iPhone Calendar')}</button></div>${per}`;
+}
+function b64url(text) { const bytes = new TextEncoder().encode(text); let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+async function openICS(events, name) {
+  const text = buildICS(events);
+  if (navigator.serviceWorker && navigator.serviceWorker.controller && !TEST_NO_SW) {
+    // The service worker answers this URL with a real text/calendar response,
+    // which iOS shows as an "Add to Calendar" sheet.
+    location.href = `ics/${encodeURIComponent(name)}.ics?d=${b64url(text)}`;
+    return;
+  }
+  downloadBlob(new Blob([text], {type:'text/calendar'}), name + '.ics');
+}
+let TEST_NO_SW = false;
+async function downloadBlob(blob, filename) {
+  try {
+    const file = new File([blob], filename, {type: blob.type});
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({files:[file]})) {
+      await navigator.share({files:[file], title:filename}); return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const url = URL.createObjectURL(blob); const a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+function doseReminderEvents(injDate) {
+  const due = addDays(injDate, 14);
+  const ev = [{start:atLocal(addDays(injDate, 13), S.settings.reminderTime), mins:15, title:'Amgevita injection due tomorrow',
+    desc:`Next adalimumab (Amgevita 40 mg) dose is due on ${fmtDate(due)}. Do the health check first; if unwell, hold the dose and call the clinic.`}];
+  if (S.settings.doseDayReminder) ev.push({start:atLocal(due, '09:00'), mins:15, title:'Amgevita injection due today',
+    desc:'Open eekBeek → Take Injection. The pen warms in its carton for 30 minutes first.'});
+  return ev;
+}
+
+/* =========================================================================
+   SPREADSHEET (.xlsx writer — no external library needed)
+   ========================================================================= */
+const TABS = {
+  inj:{name:'Injection Log', list:() => S.injections, cols:[
+    ['date','Injection date','date'],['time','Time','time'],['site','Injection site','select',SITES],['gtin','Box barcode (GTIN)','text'],
+    ['lot','Lot / batch no.','text'],['expiry','Pen expiry','date'],['serial','Serial no.','text'],
+    ['symptoms','Symptoms 30 min after','select',['No','Yes','Not recorded']],['symptomText','Symptom details','textarea'],['notes','Notes','textarea']]},
+  rx:{name:'Prescription Log', list:() => S.prescriptions, cols:[
+    ['date','Date collected','date'],['pensBefore','Pens already in hand','number'],['pens','Pens received','number'],['boxesText','Boxes (barcode | lot | expiry | serial)','textarea'],
+    ['supplyEnd','Supply lasts until','date'],['reminderDate','Collection reminder (1 pen left)','date'],['notes','Notes','textarea']]},
+  hold:{name:'Hold Dose', list:() => S.holds, cols:[
+    ['doseDate','Dose date held','date'],['reasons','Reason(s)','text'],['details','Details','textarea'],['advisedBy','Who advised','text'],
+    ['clinicInformed','Clinic informed?','select',['Yes','Not yet']],['plannedRestart','Planned restart','date'],['restartedOn','Restarted on','date']]},
+  notes:{name:'Notes', list:() => S.notes, cols:[['date','Date','date'],['time','Time','time'],['kind','Type','select',['Note','Question for review','Flare']],['text','Note','textarea']]},
+};
+function getVal(tab, rec, key) { if (tab === 'rx' && key === 'boxesText') return boxesToText(rec.boxes); return rec[key] ?? ''; }
+function setVal(tab, rec, key, v) {
+  if (tab === 'rx' && key === 'boxesText') { rec.boxes = textToBoxes(v); return; }
+  if (tab === 'rx' && (key === 'supplyEnd' || key === 'reminderDate')) return;      // always calculated
+  rec[key] = v;
+  if (tab === 'rx' && rec.date) {
+    const base = rec.base && rec.base >= rec.date ? rec.base : rec.date, T = (+rec.pensBefore || 0) + (+rec.pens || 0);
+    rec.supplyEnd = rxSupplyEnd(base, T); rec.reminderDate = rxReminderDate(rec.date, T, base);
+  }
+}
+function rowFor(tab, rec) {
+  const o = {}; for (const [k, label] of TABS[tab].cols) o[label] = String(getVal(tab, rec, k) ?? '');
+  o['ID'] = rec.id; o['Last updated'] = new Date().toLocaleString('en-SG'); return o;
+}
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) {
+  const enc = new TextEncoder(), chunks = [], central = []; let offset = 0;
+  const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF,
+        dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+  for (const f of files) {
+    const name = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, dt, true); lh.setUint16(12, dd, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true);
+    lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(lh.buffer), name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, 0, true); ch.setUint16(12, dt, true); ch.setUint16(14, dd, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true);
+    ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + data.length;
+  }
+  const cdSize = central.reduce((n, c) => n + c.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const xmlEsc = s => String(s ?? '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, ' ').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function colName(i) { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+function sheetXML(headers, rows, widths) {
+  const cell = (r, c, v, st) => `<c r="${colName(c)}${r}" t="inlineStr"${st ? ' s="1"' : ''}><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+  let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    + '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'
+    + widths.map((w, i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('') + '</cols><sheetData>';
+  x += `<row r="1">${headers.map((h, c) => cell(1, c, h, true)).join('')}</row>`;
+  rows.forEach((row, ri) => { x += `<row r="${ri+2}">${row.map((v, c) => cell(ri + 2, c, v)).join('')}</row>`; });
+  return x + '</sheetData></worksheet>';
+}
+/* withRestore: adds a very-hidden "_restore" sheet holding the full app data (JSON), so an e-mailed
+   backup can be loaded back into the app with My Logs → Restore backup. */
+function buildXLSX(withRestore) {
+  const keys = ['inj', 'rx', 'hold', 'notes'];
+  const sheets = keys.map(k => {
+    const t = TABS[k]; const headers = [...t.cols.map(c => c[1]), 'ID'];
+    const recs = [...t.list()].sort((a, b) => ((a.date || a.doseDate || '') + (a.time || '')).localeCompare((b.date || b.doseDate || '') + (b.time || '')));
+    const rows = recs.map(r => [...t.cols.map(c => getVal(k, r, c[0])), r.id]);
+    const widths = headers.map((h, i) => Math.min(60, Math.max(12, h.length + 2, ...rows.map(r => String(r[i] ?? '').split('\n').reduce((m, l) => Math.max(m, l.length), 0) + 2))));
+    return {name:t.name, xml:sheetXML(headers, rows, widths)};
+  });
+  if (withRestore) {
+    const json = JSON.stringify({app:'eekbeek', version:APP_VERSION, exported:new Date().toISOString(), data:backupData()});
+    const rows = []; for (let i = 0; i < json.length; i += 30000) rows.push([json.slice(i, i + 30000)]);
+    sheets.push({name:'_restore', hidden:true, xml:sheetXML(['eekBeek restore data — do not edit'], rows, [40])});
+  }
+  const files = [
+    {name:'[Content_Types].xml', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+      + sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>'},
+    {name:'_rels/.rels', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'
+      + sheets.map((s, i) => `<sheet name="${xmlEsc(s.name)}" sheetId="${i+1}"${s.hidden ? ' state="veryHidden"' : ''} r:id="rId${i+1}"/>`).join('') + '</sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      + sheets.map((s, i) => `<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')
+      + `<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {name:'xl/styles.xml', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F6B66"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'},
+    ...sheets.map((s, i) => ({name:`xl/worksheets/sheet${i+1}.xml`, data:s.xml})),
+  ];
+  return zipStore(files);
+}
+
+/* =========================================================================
+   OPTIONAL GOOGLE SHEETS SYNC (via your own Apps Script web app)
+   ========================================================================= */
+const scriptReady = () => !!(S.settings.scriptUrl && S.settings.scriptToken) && !TEST;
+function markDirty() { S.backup.dirty = true; }
+/* Every change to a logged record goes through here: marks the backup as out of date and,
+   if switched on, queues the change for the Google Sheet. */
+function syncRec(tab, rec, action = 'upsert') {
+  markDirty();
+  if (!S.settings.sheetSync || !scriptReady()) { save(); return; }
+  S.syncQueue.push({tab:TABS[tab].name, action, id:rec.id, headers:[...TABS[tab].cols.map(c => c[1]), 'ID', 'Last updated'], row:action === 'delete' ? {} : rowFor(tab, rec)});
+  save(); flushSync();
+}
+async function postScript(payload) {
+  const body = JSON.stringify(Object.assign({token:S.settings.scriptToken}, payload));
+  try {
+    const res = await fetch(S.settings.scriptUrl, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body});
+    const j = await res.json(); if (!j.ok) throw new Error(j.error === 'bad token' ? 'The script password (token) does not match' : (j.error || 'Script error'));
+    return {confirmed:true, j};
+  } catch (e) {
+    if (!(e instanceof TypeError) || !navigator.onLine) throw e;
+    // Some browsers block reading the reply; send blind and report "unconfirmed"
+    await fetch(S.settings.scriptUrl, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body});
+    return {confirmed:false};
+  }
+}
+async function flushSync() {
+  if (!S.settings.sheetSync || !scriptReady() || !S.syncQueue.length || !navigator.onLine || flushSync.busy) return;
+  flushSync.busy = true; const items = S.syncQueue.slice(0, 50);
+  try { await postScript({action:'sync', items}); S.syncQueue.splice(0, items.length); save(); }
+  catch (e) { /* stays queued; retried later */ }
+  flushSync.busy = false; if (S.syncQueue.length && navigator.onLine) setTimeout(flushSync, 2000);
+}
+function syncAll() {
+  for (const k of Object.keys(TABS)) for (const r of TABS[k].list()) S.syncQueue.push({tab:TABS[k].name, action:'upsert', id:r.id, headers:[...TABS[k].cols.map(c => c[1]), 'ID', 'Last updated'], row:rowFor(k, r)});
+  save(); flushSync();
+}
+window.addEventListener('online', () => { flushSync(); maybeAutoBackup(); });
+
+/* =========================================================================
+   BACKUPS — password-protected .xlsx (AES-256, opens in Excel/Numbers with the password)
+   Automatic e-mail: sent through your own Apps Script, to the address written in the script.
+   Schedule: after every completed injection (≈ fortnightly), plus a weekly catch-up when
+   anything else has changed. The script warns by e-mail if no backup arrives for 15 days.
+   ========================================================================= */
+const DAY = 86400000;
+function backupData() { const d = clone(S); d.flow = null; d.drafts = {rx:null, hold:null}; d.syncQueue = []; d.settings.backupPassword = ''; d.settings.scriptToken = ''; return d; }
+async function protectedXLSX(password) {
+  const zip = new Uint8Array(await buildXLSX(true).arrayBuffer());
+  return new Blob([await OfficeCrypto.encrypt(zip, password)], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const backupName = () => `eekBeek-backup-${todayISO()}.xlsx`;
+let backupBusy = false;
+async function sendBackup(reason) {
+  if (backupBusy) return; backupBusy = true;
+  S.backup.status = 'Encrypting backup…'; save(); if (route() === 'settings') render();
+  try {
+    if (!S.settings.backupPassword) throw new Error('Set a backup password first');
+    const blob = await protectedXLSX(S.settings.backupPassword);
+    const data = OfficeCrypto.b64(new Uint8Array(await blob.arrayBuffer()));
+    const r = await postScript({action:'backup', filename:backupName(), data, reason:reason || 'manual',
+      counts:{injections:S.injections.length, prescriptions:S.prescriptions.length, holds:S.holds.length, notes:S.notes.length}});
+    S.backup.lastAt = Date.now(); S.backup.dirty = false;
+    S.backup.status = (r.confirmed ? `Backup e-mailed${r.j && r.j.sentTo > 1 ? ` to ${r.j.sentTo} addresses` : ''} ` : 'Backup sent (could not confirm) ') + new Date().toLocaleString('en-SG', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+  } catch (e) { S.backup.status = 'Backup failed: ' + (e.message || e) + ' — will retry next time the app is opened'; }
+  backupBusy = false; save(); if (route() === 'settings' || route() === 'logs') render();
+}
+function maybeAutoBackup(reason) {
+  const s = S.settings;
+  if (!s.emailBackup || !scriptReady() || !s.backupPassword || !navigator.onLine) return;
+  const since = Date.now() - (S.backup.lastAt || 0);
+  const due = (reason === 'injection' && since > 3600000) || (S.backup.dirty && since >= 7 * DAY);
+  if (due) setTimeout(() => sendBackup(reason || 'weekly'), 1500);
+}
+
+/* ---------- restore from .json, plain .xlsx, or password-protected .xlsx ---------- */
+const xmlUnesc = s => s.replace(/&(#x?[0-9a-f]+|amp|lt|gt|quot|apos);/gi, (m, c) => ({amp:'&', lt:'<', gt:'>', quot:'"', apos:"'"}[c.toLowerCase()] || String.fromCodePoint(c[1].toLowerCase() === 'x' ? parseInt(c.slice(2), 16) : parseInt(c.slice(1), 10))));
+async function restoreFromXLSX(zipBytes) {
+  const z = await OfficeCrypto.unzip(zipBytes);
+  const wb = await z.text('xl/workbook.xml'), rels = await z.text('xl/_rels/workbook.xml.rels');
+  const sh = (wb.match(/<sheet\b[^>]*name="_restore"[^>]*>/) || [])[0]; if (!sh) throw new Error('This spreadsheet is not an eekBeek backup');
+  const rid = (sh.match(/r:id="([^"]+)"/) || [])[1];
+  let target = ((rels.match(new RegExp(`<Relationship\\b[^>]*Id="${rid}"[^>]*>`)) || [''])[0].match(/Target="([^"]+)"/) || [])[1];
+  target = target.startsWith('/') ? target.slice(1) : 'xl/' + target;
+  const xml = await z.text(target), ss = await z.text('xl/sharedStrings.xml');
+  const shared = ss ? [...ss.matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => [...m[1].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x => xmlUnesc(x[1])).join('')) : [];
+  const cells = [...xml.matchAll(/<c\b([^>]*)>([\s\S]*?)<\/c>/g)].filter(m => /r="A(\d+)"/.test(m[1]) && +m[1].match(/r="A(\d+)"/)[1] > 1);
+  const json = cells.map(m => /t="s"/.test(m[1]) ? shared[+(m[2].match(/<v>(\d+)<\/v>/) || [])[1]] : [...m[2].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x => xmlUnesc(x[1])).join('')).join('');
+  return JSON.parse(json);
+}
+function askPassword(title) {
+  return new Promise(res => {
+    showModal(`<h2>${esc(title)}</h2><p class="small muted">Enter the backup password.</p><input type="password" id="pwAsk" autocomplete="current-password">
+      <div class="row" style="margin-top:12px"><button class="btn" id="pwOk">Open</button><button class="btn ghost" id="pwCancel">Cancel</button></div>`, true);
+    const done = v => { closeModal(); res(v); };
+    $('#pwOk').onclick = () => done($('#pwAsk').value); $('#pwCancel').onclick = () => done(null);
+    $('#pwAsk').onkeydown = e => { if (e.key === 'Enter') done($('#pwAsk').value); }; setTimeout(() => $('#pwAsk').focus(), 50);
+  });
+}
+async function restoreFile(file) {
+  const u = new Uint8Array(await file.arrayBuffer()); let j;
+  if (OfficeCrypto.isCFB(u)) {
+    const pw = await askPassword('Open protected backup'); if (pw === null) return;
+    toast('Unlocking… this takes a few seconds');
+    j = await restoreFromXLSX(await OfficeCrypto.decrypt(u, pw));
+  } else if (u[0] === 0x50 && u[1] === 0x4B) j = await restoreFromXLSX(u);
+  else j = JSON.parse(new TextDecoder().decode(u));
+  const data = j.data || j;
+  if (!Array.isArray(data.injections)) throw new Error('Not an eekBeek backup');
+  if (!confirm(`Replace everything on this phone with the backup from ${j.exported ? new Date(j.exported).toLocaleString('en-SG') : 'this file'}?\n\n${data.injections.length} injections, ${data.prescriptions.length} collections, ${data.holds.length} held doses, ${data.notes.length} notes.`)) return;
+  const keep = {scriptToken:S.settings.scriptToken, backupPassword:S.settings.backupPassword};
+  data.settings = Object.assign({}, data.settings || {}, {scriptToken:data.settings && data.settings.scriptToken || keep.scriptToken, backupPassword:data.settings && data.settings.backupPassword || keep.backupPassword});
+  localStorage.setItem(KEY, JSON.stringify(data)); S = load(); applyTheme(); render(); toast('Backup restored');
+}
+$('#restoreInput').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { await restoreFile(f); } catch (err) { alert('Could not restore: ' + (err.message || err)); }
+});
+
+/* =========================================================================
+   BARCODE SCANNING (photo → GS1 DataMatrix / barcode → GTIN, lot, expiry)
+   ========================================================================= */
+const ZX_URLS = ['https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js', 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js', 'https://unpkg.com/@zxing/library@0.20.0/umd/index.min.js'];
+let zxPromise = null;
+function loadZX() {
+  if (window.ZXing) return Promise.resolve(true);
+  if (zxPromise) return zxPromise;
+  zxPromise = (async () => {
+    for (const u of ZX_URLS) {
+      try { await new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.async = true; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); if (window.ZXing) return true; } catch (e) {}
+    }
+    zxPromise = null; return false;
+  })();
+  return zxPromise;
+}
+function gs1Date(v) {
+  if (!/^\d{6}$/.test(v || '')) return v || '';
+  let y = 2000 + +v.slice(0, 2), m = +v.slice(2, 4), d = +v.slice(4, 6);
+  if (d === 0) d = new Date(y, m, 0).getDate();           // "00" day = last day of month
+  return `${y}-${pad(m)}-${pad(d)}`;
+}
+function parseGS1(raw) {
+  const out = {raw:String(raw || '')};
+  let s = out.raw.replace(/^\][A-Za-z]\d/, '').replace(/^\x1d/, '').trim();
+  const put = (ai, v) => {
+    v = (v || '').replace(/\x1d/g, '').trim();
+    if (ai === '01' || ai === '02') out.gtin = v; else if (ai === '17') out.expiry = gs1Date(v);
+    else if (ai === '10') out.lot = v; else if (ai === '21') out.serial = v; else if (ai === '11') out.prod = gs1Date(v);
+    else if (/^71\d$/.test(ai)) out.nhrn = v;
+  };
+  if (/^\(\d{2,4}\)/.test(s)) {                            // human-readable form: (01)...(17)...(10)...
+    const re = /\((\d{2,4})\)([^()]*)/g; let m; while ((m = re.exec(s))) put(m[1], m[2]);
+  } else if (/^(01|02|10|17|21|11)\d/.test(s)) {           // raw element string with FNC1/GS separators
+    const FIXED = {'00':18,'01':14,'02':14,'11':6,'12':6,'13':6,'15':6,'16':6,'17':6,'20':2};
+    let i = 0, guard = 0;
+    while (i < s.length && guard++ < 30) {
+      const ai2 = s.substr(i, 2);
+      if (FIXED[ai2]) { put(ai2, s.substr(i + 2, FIXED[ai2])); i += 2 + FIXED[ai2]; if (s[i] === '\x1d') i++; continue; }
+      const aiLen = /^(1|2[0-2]|3[07]|9)/.test(ai2) && !/^(24|25)/.test(ai2) ? 2 : (/^(24|25|40|41|42|71)/.test(ai2) ? 3 : 4);
+      const ai = s.substr(i, aiLen); let end = s.indexOf('\x1d', i + aiLen);
+      let val = end < 0 ? s.slice(i + aiLen) : s.slice(i + aiLen, end);
+      if (end < 0 && (ai === '10' || ai === '21')) {        // no separator: try to split off a trailing (17)/(21)/(10) field
+        const m = val.match(/^(.{1,20}?)(17\d{6}|21[\x21-\x7E]{1,20}|10[\x21-\x7E]{1,20})$/);
+        if (m && val.length > 20) { val = m[1]; end = i + aiLen + val.length - 1; }
+      }
+      put(ai, val); i = end < 0 ? s.length : end + 1;
+    }
+  } else if (/^\d{8,14}$/.test(s)) out.gtin = s;          // plain EAN/UPC barcode
+  return out;
+}
+function loadImage(file) {
+  return new Promise((res, rej) => { const url = URL.createObjectURL(file); const img = new Image(); img.onload = () => res(img); img.onerror = rej; img.src = url; });
+}
+async function decodeFile(file) {
+  const img = await loadImage(file);
+  if ('BarcodeDetector' in window) {
+    try { const det = new BarcodeDetector(); const r = await det.detect(img); if (r && r.length) return r.map(x => x.rawValue); } catch (e) {}
+  }
+  if (!(await loadZX())) throw new Error('The scanner needs an internet connection the first time it is used. Enter the details by hand for now.');
+  const Z = window.ZXing, results = [];
+  const fmtSets = [[Z.BarcodeFormat.DATA_MATRIX], [Z.BarcodeFormat.DATA_MATRIX, Z.BarcodeFormat.QR_CODE, Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.CODE_128, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.ITF]];
+  const cvs = document.createElement('canvas'), ctx = cvs.getContext('2d', {willReadFrequently:true});
+  for (const formats of fmtSets) {
+    for (const max of [1400, 2200, 900]) {
+      const sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.round(img.naturalWidth * sc), h = Math.round(img.naturalHeight * sc);
+      cvs.width = w; cvs.height = h; ctx.drawImage(img, 0, 0, w, h);
+      const px = ctx.getImageData(0, 0, w, h).data, lum = new Uint8ClampedArray(w * h);
+      for (let i = 0, j = 0; i < px.length; i += 4, j++) lum[j] = (px[i] * 77 + px[i+1] * 150 + px[i+2] * 29) >> 8;
+      const hints = new Map(); hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, formats); hints.set(Z.DecodeHintType.TRY_HARDER, true);
+      for (const Bin of [Z.HybridBinarizer, Z.GlobalHistogramBinarizer]) {
+        try {
+          const reader = new Z.MultiFormatReader(); reader.setHints(hints);
+          const r = reader.decode(new Z.BinaryBitmap(new Bin(new Z.RGBLuminanceSource(lum, w, h))));
+          if (r) { results.push(r.getText()); return results; }
+        } catch (e) {}
+      }
+    }
+  }
+  return results;
+}
+let scanTarget = null;
+function startScan(target) { scanTarget = target; const inp = $('#scanInput'); inp.value = ''; inp.click(); }
+$('#scanInput').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0]; if (!file || !scanTarget) return;
+  const st = $('#scanStatus'); if (st) { st.className = 'note n-info'; st.textContent = 'Reading the barcode…'; }
+  try {
+    const codes = await decodeFile(file);
+    if (!codes.length) throw new Error('No barcode found. Try again closer, in good light, with the square 2D code filling the middle of the photo — or type the details below.');
+    const p = parseGS1(codes[0]);
+    applyScan(scanTarget, p);
+    toast(p.lot || p.expiry ? 'Barcode read — please check the details' : 'Barcode read (no lot/expiry in this code)');
+  } catch (err) {
+    if (st) { st.className = 'note n-warn'; st.textContent = err.message || 'Could not read the barcode.'; }
+  }
+});
+function applyScan(target, p) {
+  const fields = {gtin:p.gtin || '', lot:p.lot || '', expiry:p.expiry || '', serial:p.serial || '', raw:p.raw};
+  if (target === 'flow') { S.flow.pen = Object.assign(S.flow.pen || {}, Object.fromEntries(Object.entries(fields).filter(([k, v]) => v))); }
+  else if (target === 'rx') { const d = rxDraft(); d.boxes.push(fields); }
+  save(); render();
+}
+
+/* =========================================================================
+   ALARMS, NOTIFICATIONS, WAKE LOCK, TIMERS
+   ========================================================================= */
+let actx = null, alarmIv = null, wl = null, ticker = null;
+function unlockAudio() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume();
+    const b = actx.createBuffer(1, 1, 22050), s = actx.createBufferSource(); s.buffer = b; s.connect(actx.destination); s.start(0);
+  } catch (e) {}
+}
+function beep() {
+  if (!actx) return; const t = actx.currentTime;
+  [0, .28, .56].forEach(o => { const os = actx.createOscillator(), g = actx.createGain(); os.type = 'square'; os.frequency.value = o === .56 ? 1175 : 880;
+    g.gain.setValueAtTime(.0001, t + o); g.gain.exponentialRampToValueAtTime(.35, t + o + .02); g.gain.exponentialRampToValueAtTime(.0001, t + o + .22);
+    os.connect(g); g.connect(actx.destination); os.start(t + o); os.stop(t + o + .24); });
+}
+function startAlarm(title, body) { stopAlarm(); beep(); alarmIv = setInterval(beep, 1600); try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch (e) {} notify(title, body); }
+function stopAlarm() { clearInterval(alarmIv); alarmIv = null; }
+async function notify(title, body) {
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (reg) reg.showNotification(title, {body, tag:'amgevita-timer', renotify:true, icon:'icons/icon-192.png', badge:'icons/icon-192.png'});
+    else new Notification(title, {body});
+  } catch (e) {}
+}
+async function keepAwake(on) {
+  try {
+    if (on && 'wakeLock' in navigator && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); }
+    if (!on && wl) { await wl.release(); wl = null; }
+  } catch (e) {}
+}
+const mmss = ms => { ms = Math.max(0, ms); const t = Math.ceil(ms / 1000); return `${pad(Math.floor(t / 60))}:${pad(t % 60)}`; };
+function tick() {
+  const f = S.flow; if (!f) return;
+  for (const el of $$('[data-timer]')) {
+    const kind = el.dataset.timer, end = +el.dataset.end, total = +el.dataset.total, left = end - Date.now();
+    el.textContent = mmss(left);
+    const bar = $(`[data-bar="${kind}"]`); if (bar) bar.style.width = Math.min(100, 100 * (1 - left / total)) + '%';
+    if (kind === 'warm' && left <= WARM_MS - EARLY_MS) { const e = $('#earlyBtn'); if (e) e.hidden = false; }
+    if (left <= 0 && !f[kind + 'Done']) { f[kind + 'Done'] = true; save(); render(); return; }
+  }
+}
+function timerFinishedModal(kind) {
+  const f = S.flow; if (!f || !f[kind + 'Done'] || f[kind + 'Ack']) return;
+  const title = kind === 'warm' ? 'The pen is ready' : '30-minute check';
+  const body = kind === 'warm' ? '30 minutes are up. Your pen has reached room temperature.' : 'Monitoring time is up. Tap to answer one quick question.';
+  startAlarm(title, body);
+  showModal(`<div class="alarm"><div class="bell">⏰</div><h2>${esc(title)}</h2><p>${esc(body)}</p><button class="btn block" data-act="ack" data-kind="${kind}">Dismiss alarm</button></div>`, true);
+}
+
+/* =========================================================================
+   MODALS
+   ========================================================================= */
+function showModal(html, sticky) {
+  $('#modal-root').innerHTML = `<div class="overlay" ${sticky ? '' : 'data-act="modal-bg"'}><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
+}
+function closeModal() { $('#modal-root').innerHTML = ''; }
+
+/* =========================================================================
+   PAGES
+   ========================================================================= */
+const P = {};
+function shell(title, body, home) {
+  const testbar = TEST ? `<div class="testbar">Practice mode · 20-second timers · practice data only <button data-act="exit-test">Exit</button></div>` : '';
+  return `<header class="top">${testbar}<div class="top-in">${home ? '<span class="sp"></span>' : `<button class="iconbtn" data-act="back" aria-label="Back">${I.back}</button>`}
+    ${home ? `<h1 class="brand"><span class="brandmark" aria-hidden="true"></span>${esc(APP_NAME)}</h1>` : `<h1>${esc(title)}</h1>`}<button class="iconbtn" data-act="nav" data-to="settings" aria-label="Settings">${I.gear}</button></div></header>
+    ${home ? '' : '<div class="mark" aria-hidden="true"></div>'}
+    <main class="wrap">${body}<p class="foot">A personal reference, not medical advice. Your rheumatologist's instructions, the Amgevita leaflet and the Patient Reminder Card always take priority.</p></main>`;
+}
+const statRow = (k, v, info) => `<div class="stat"><span class="muted">${esc(k)}${info ? ` <button class="info" data-act="info" data-k="${info}" aria-label="What does this mean?"><span>i</span></button>` : ''}</span><b>${v}</b></div>`;
+const INFO = {
+  pens:['What “pens in hand” means', `<p>The number of unused Amgevita pens you should have at home right now.</p>
+    <p>It is worked out from your <b>last collection</b>: the pens you confirmed you already had, plus the pens you received, minus every injection logged since then.</p>
+    <p>You’re reminded to collect your next prescription when you are down to <b>1 pen</b>, so there is always one dose in hand.</p>
+    <p class="small muted">If the number doesn’t match what’s in your fridge, record your next collection with the correct count, or edit the latest row in My Logs → Prescription Log.</p>`],
+  rxrule:['When is the collection reminder?', `<p>You are reminded the morning after the injection that leaves you with <b>one pen</b>, so you always keep one dose in hand while you collect.</p>
+    <p class="small muted">Example: 4 pens collected with none left over and a dose due that day. Injections fall on days 0, 14 and 28, leaving 1 pen, so the reminder is on day 29.</p>`],
+};
+
+/* ---------- HOME ---------- */
+const TILE_DEFAULT_FULL = ['inject', 'logs'];
+/* choice = what the user picked; show = how it is drawn (an unpaired half-width button fills its row) */
+function tileWidths(ids) {
+  const L = S.ui.tileLayout || {}, out = {}; let run = [];
+  const flush = () => { run.forEach((id, i) => { out[id].show = (run.length % 2 === 1 && i === run.length - 1) ? 'full' : 'half'; }); run = []; };
+  for (const id of ids) {
+    const choice = L[id] || (TILE_DEFAULT_FULL.includes(id) ? 'full' : 'half'); out[id] = {choice};
+    if (choice === 'full') { flush(); out[id].show = 'full'; } else run.push(id);
+  }
+  flush(); return out;
+}
+P.home = () => {
+  const name = S.settings.name || 'there', nd = nextDue(), last = lastInj(), stock = penStock(), rx = lastRx();
+  let due = 'No injections logged yet';
+  if (nd) { const d = daysBetween(todayISO(), nd); due = `${esc(fmtShort(nd))} <span class="chip">${d > 1 ? `in ${d} days` : d === 1 ? 'tomorrow' : d === 0 ? 'today' : `${-d} day${d === -1 ? '' : 's'} overdue`}</span>`; }
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const install = (!standalone && !S.ui.hideInstall) ? `<div class="note n-info"><b>Add this app to your Home Screen</b>${isIOS ? 'In Safari, tap the Share button, then “Add to Home Screen”.' : 'Use your browser menu → “Add to Home Screen” / “Install app”.'} Data saved in Safari and in the Home Screen app are kept separately, so start using the Home Screen version.<div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="hide-install">Got it</button></div></div>` : '';
+  const resume = S.flow ? `<div class="note n-warn"><b>Injection in progress</b>You are at: ${esc(FLOW_NAMES[FLOW_STEPS.indexOf(S.flow.step)] || 'Health check')}.<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nav" data-to="inject">Resume</button></div></div>` : '';
+  const tiles = [
+    ['inject','Take Injection', S.flow ? 'Resume where you left off' : 'Guided, step by step', I.pen, 'hl'],
+    ['rx','Prescription Log','Collections and reminders', I.cal],['hold','Hold Dose','Log a held dose', I.clip],
+    ['site','Injection Site Care','Before and after', I.band],['life','Lifestyle Guide','Dos and don’ts', I.heart],
+    ['side','Side Effects','Common and serious', I.alert],['vax','Vaccinations','What you can and can’t have', I.shield],
+    ['pause','Pause Injection','When not to inject', I.pause],['flare','Flare Action Plan','When symptoms flare up', I.flame],
+    ['travel','Travelling','Packing list and pen care', I.plane],['notes','Notes','Your own notes', I.note],
+    ['logs','My Logs (spreadsheet)','Injection, prescription and hold-dose logs', I.table]];
+  const edit = !!S.ui.editHome, widths = tileWidths(tiles.map(t => t[0]));
+  const backupWarn = S.settings.emailBackup && S.backup.status && S.backup.status.startsWith('Backup failed') ? `<div class="note n-warn"><b>Backup not sent</b>${esc(S.backup.status.replace('Backup failed: ', ''))}</div>` : '';
+  return shell(APP_NAME, `
+    <p class="hello">Hello, ${esc(name)}.</p><p class="sub">What do you want to do today?</p>
+    ${resume}${install}${backupWarn}
+    <div class="card">${statRow('Next dose', due)}
+      ${statRow('Last injection', last ? `${esc(fmtShort(last.date))} · ${esc(last.site || '—')}` : '—')}
+      ${statRow('Next site', esc(suggestedSite()))}
+      ${statRow('Pens in hand', stock === null ? '<span class="muted" style="font-weight:400">record a collection</span>' : `${stock}${stock <= 1 ? ' <span class="chip">collect now</span>' : ''}`, 'pens')}
+      ${rx && rx.reminderDate ? statRow('Prescription reminder', esc(fmtShort(rx.reminderDate))) : ''}</div>
+    ${edit ? `<div class="note n-info"><b>Customise your buttons</b>Choose <b style="display:inline">Full</b> (whole width) or <b style="display:inline">Half</b> for each button. If a half-width button has no partner beside it, it stretches to fill its row.</div>` : ''}
+    <div class="grid">${tiles.map(([to, t, s, ic, cls]) => { const w = widths[to], cl = `tile ${cls || ''} ${w.show === 'full' ? 'wide' : ''} ${edit ? 'editing' : ''}`;
+      const seg = edit ? `<div class="seg">${['full', 'half'].map(v => `<button class="${w.choice === v ? 'on' : ''}" data-act="tile-w" data-id="${to}" data-v="${v}">${v === 'full' ? 'Full' : 'Half'}</button>`).join('')}</div>` : '';
+      return edit ? `<div class="${cl}"><span class="ic">${ic}</span><div><b>${esc(t)}</b></div>${seg}</div>`
+                  : `<button class="${cl}" data-act="nav" data-to="${to}"><span class="ic">${ic}</span><div><b>${esc(t)}</b><br><span>${esc(s)}</span></div></button>`; }).join('')}</div>
+    ${edit ? `<div class="row" style="margin-bottom:12px"><button class="btn" data-act="home-edit" data-v="0">Done</button><button class="btn ghost" data-act="tile-reset">Reset to default</button></div>`
+           : `<div class="row" style="margin-bottom:12px"><button class="btn ghost block" data-act="home-edit" data-v="1">Customise layout</button></div>`}
+    <div class="row"><a class="btn ghost block" href="tel:995">${I.phone} Emergency: 995</a></div>`, true);
+};
+
+/* ---------- TAKE INJECTION FLOW ---------- */
+const FLOW_STEPS = ['check','prepare','warm','site','inject','monitor','done'];
+const FLOW_NAMES = ['Health check','Prepare pen','Warm up','Injection site','Inject','30-min check','Done'];
+function progress(step) {
+  const i = Math.max(0, FLOW_STEPS.indexOf(step));
+  return `<div class="steps">${FLOW_STEPS.map((s, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div><p class="stepname">Step ${i + 1} of ${FLOW_STEPS.length} · ${FLOW_NAMES[i]}</p>`;
+}
+P.inject = () => {
+  const f = S.flow;
+  if (!f) {
+    const nd = nextDue();
+    return shell('Take Injection', `
+      <div class="card"><h2>Ready for your injection?</h2>
+        <p class="muted">The app will guide you through a health check, preparing the pen, a 30-minute warm-up, choosing the site, injecting, and a 30-minute check afterwards. Allow about 1 hour 10 minutes.</p>
+        ${statRow('Dose due', nd ? esc(fmtDate(nd)) : 'First logged dose')}${statRow('Suggested site', esc(suggestedSite()))}</div>
+      <div class="note n-info"><b>Missed a dose?</b>Inject when you remember, then continue every 2 weeks from the new date (or as the clinic advises). Never double up.</div>
+      <button class="btn block" data-act="flow-start">Start injection</button>`);
+  }
+  const body = ({check:flowCheck, stop:flowStop, prepare:flowPrepare, warm:flowWarm, site:flowSite, inject:flowInject, monitor:flowMonitor, done:flowDone}[f.step] || flowCheck)(f);
+  return shell('Take Injection', progress(f.step === 'stop' ? 'check' : f.step) + body + (f.step !== 'done' ? `<hr><button class="btn ghost block" data-act="flow-cancel">Cancel this injection</button>` : ''));
+};
+function flowCheck(f) {
+  const a = f.answers || {}, all = CHECKS.every((c, i) => a[i] === 'y'), anyNo = CHECKS.some((c, i) => a[i] === 'n');
+  return `<div class="card"><h2>Am I well enough to inject today?</h2><p class="muted small">Answer every question. You can only continue if every answer is “Yes”.</p></div>
+    ${CHECKS.map((c, i) => `<div class="yn"><p>${esc(c.t)}</p>${c.h ? `<p class="h">${esc(c.h)}</p>` : ''}
+      <div class="row"><button class="ynb y ${a[i] === 'y' ? 'on' : ''}" data-act="ans" data-i="${i}" data-v="y">Yes</button><button class="ynb n ${a[i] === 'n' ? 'on' : ''}" data-act="ans" data-i="${i}" data-v="n">No</button></div></div>`).join('')}
+    ${anyNo ? `<div class="note n-bad"><b>Do not inject today.</b>Contact your rheumatologist or the rheumatology clinic before your next dose.</div><button class="btn bad block" data-act="flow-stop">What should I do now?</button>` : ''}
+    <div style="margin-top:12px"><button class="btn block" data-act="flow-next" data-to="prepare" ${all ? '' : 'disabled'}>Proceed</button></div>`;
+}
+function contactButtons() {
+  const c = S.settings.contacts, b = [];
+  if (c.rheum) b.push(`<a class="btn sec" href="tel:${esc(tel(c.rheum))}">${I.phone} Rheumatology clinic</a>`);
+  if (c.nurse) b.push(`<a class="btn sec" href="tel:${esc(tel(c.nurse))}">${I.phone} Nurse helpline</a>`);
+  if (!b.length) b.push(`<button class="btn ghost" data-act="nav" data-to="settings">Add clinic phone numbers in Settings</button>`);
+  return `<div class="row">${b.join('')}</div>`;
+}
+function flowStop(f) {
+  const nos = CHECKS.filter((c, i) => (f.answers || {})[i] === 'n');
+  return `<div class="note n-bad"><b>Do not administer your injection today.</b>Contact your rheumatologist (or the rheumatology clinic) and tell them why. Holding a single dose is standard during an infection; never stop long-term on your own.</div>
+    <div class="card"><h2>You answered “No” to</h2><ul class="dots">${nos.map(c => `<li>${esc(c.t)}</li>`).join('')}</ul></div>
+    <div class="card"><h2>Next steps</h2><p>1. Call the clinic.</p>${contactButtons()}<p style="margin-top:12px">2. Log the held dose so it appears in your records.</p>
+    <button class="btn block" data-act="flow-hold">Log this as a held dose</button>
+    <p class="small muted" style="margin-top:12px">If you have emergency symptoms (face or throat swelling, trouble breathing, chest pain), call 995.</p>
+    <a class="btn bad block" href="tel:995">Call 995</a></div>
+    <button class="btn ghost block" data-act="flow-next" data-to="check">I made a mistake — go back to the checklist</button>`;
+}
+function penFields(pen, prefix) {
+  const exp = pen.expiry, expired = isValidISO(exp) && exp < todayISO(), soon = isValidISO(exp) && !expired && daysBetween(todayISO(), exp) <= 30;
+  return `<div class="kv"><div><label class="f">Box barcode (GTIN)</label><input data-bind="${prefix}.gtin" value="${esc(pen.gtin)}" inputmode="numeric" autocomplete="off"></div>
+    <div><label class="f">Lot / batch no.</label><input data-bind="${prefix}.lot" value="${esc(pen.lot)}" autocomplete="off" autocapitalize="characters"></div>
+    <div><label class="f">Expiry date</label><input type="date" data-bind="${prefix}.expiry" value="${esc(pen.expiry)}"></div>
+    <div><label class="f">Serial no. (optional)</label><input data-bind="${prefix}.serial" value="${esc(pen.serial)}" autocomplete="off"></div></div>
+    ${expired ? `<div class="note n-bad" style="margin-top:10px"><b>This pen has expired.</b>Do not use it. Return it to the pharmacy and use another pen.</div>` : soon ? `<div class="note n-warn" style="margin-top:10px">Expires soon (${esc(fmtDate(exp))}). Use this pen first.</div>` : ''}`;
+}
+function rxBoxOptions() {
+  const seen = new Set(), opts = [];
+  for (const r of [...S.prescriptions].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 4))
+    for (const b of r.boxes || []) { const k = [b.gtin, b.lot, b.expiry].join('|'); if ((b.lot || b.gtin) && !seen.has(k)) { seen.add(k); opts.push(b); } }
+  return opts;
+}
+function flowPrepare(f) {
+  const pen = f.pen || {}, expired = isValidISO(pen.expiry) && pen.expiry < todayISO(), opts = rxBoxOptions();
+  return `<div class="card"><h2>Take the carton out of the fridge</h2><ol style="padding-left:20px;margin:6px 0 0">
+      <li>Take the carton containing the pen out of the refrigerator.</li>
+      <li><b>Keep the pen inside its carton</b> while it warms up: the carton protects it from light.</li>
+      <li>Check the expiry date on the carton.</li>
+      <li>Do not use it if the carton is damaged or the pen may have been frozen or dropped.</li></ol></div>
+    <div class="card"><h2>Record this pen</h2><p class="small muted">Photograph the square 2D barcode on the box to fill in the barcode, lot number and expiry automatically, or type them in.</p>
+      <button class="btn sec block" data-act="scan" data-target="flow">${I.cam} Photograph the box barcode</button>
+      <div id="scanStatus"></div>
+      ${opts.length ? `<label class="f">…or pick a box from your prescription log</label><select data-act-change="pick-box"><option value="">Choose a box</option>${opts.map((b, i) => `<option value="${i}">Lot ${esc(b.lot || '?')} · exp ${esc(b.expiry || '?')}</option>`).join('')}</select>` : ''}
+      ${penFields(pen, 'flow.pen')}</div>
+    <button class="btn block" data-act="flow-next" data-to="warm" ${expired ? 'disabled' : ''}>Next: let the pen warm up</button>`;
+}
+function flowWarm(f) {
+  if (!f.warmEnd) return `<div class="card"><h2>Let the pen warm up in its carton</h2><p>Leave the pen <b>inside its closed carton</b> on a flat surface at room temperature, out of direct sunlight. Don’t open the carton or take the pen out yet.</p>
+      <p class="muted small">A 30-minute timer will start so the medicine reaches room temperature (cold liquid stings more). Don’t warm it any other way (no hot water or microwave).</p></div>
+    <button class="btn block" data-act="warm-start">Carton is out of the fridge — start the 30-minute timer</button>`;
+  const done = f.warmDone, prep = f.prep || {};
+  const items = ['Alcohol swab','Cotton ball or gauze','Plaster','Sharps container (rigid, with a lid) within reach','Clean, well-lit surface','Hands washed with soap and water','Optional: cloth-wrapped ice pack (to numb the site)'];
+  return `<div class="card timer"><div class="clock" data-timer="warm" data-end="${f.warmEnd}" data-total="${WARM_MS}">${mmss(f.warmEnd - Date.now())}</div>
+      <div class="lbl">${done ? 'Warm-up complete' : `Pen warming in its carton · ready at ${new Date(f.warmEnd).toLocaleTimeString('en-SG', {hour:'2-digit', minute:'2-digit'})}`}</div>
+      <div class="bar"><i data-bar="warm" style="width:${done ? 100 : 0}%"></i></div></div>
+    ${done ? `<button class="btn block" data-act="flow-next" data-to="site">Ready</button>` : `<button id="earlyBtn" class="btn ghost block" data-act="flow-next" data-to="site" hidden>Ready early (the pen has warmed for at least 15 minutes)</button>`}
+    <div class="card" style="margin-top:12px"><h2>Prepare site care and disposal</h2><p class="small muted">Gather these while you wait.</p>
+      ${items.map((t, i) => `<label class="opt ${prep[i] ? 'on' : ''}"><input type="checkbox" data-act-change="prep" data-i="${i}" ${prep[i] ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div>
+    ${done ? '' : `<div class="note n-info"><b>Keep the app open</b>The screen stays on while the timer runs. If you leave the app, the alarm can’t sound — the timer keeps counting and catches up when you return.${S.settings.useShortcut ? '' : ' For a lock-screen alarm, add a backup alert to your calendar:'}
+      ${S.settings.useShortcut ? '' : `<div class="row" style="margin-top:8px"><button class="btn sm sec" data-act="timer-cal" data-kind="warm">Backup alert in Calendar</button></div>`}</div>`}`;
+}
+function bodySVG(sel) {
+  const zone = (site, x, y, rx, ry) => `<ellipse class="zone" data-act="pick-site" data-site="${esc(site)}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${sel === site ? 'var(--pri)' : 'var(--pri-soft)'}" stroke="var(--pri-text)" stroke-width="2"/>
+    <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15" font-weight="700" fill="${sel === site ? 'var(--pri-ink)' : 'var(--pri-text)'}" pointer-events="none">${site.startsWith('Left') ? 'L' : 'R'}</text>`;
+  return `<svg class="figure" viewBox="0 0 240 330" role="img" aria-label="Injection sites">
+    <path d="M60 20 Q120 4 180 20 L186 150 Q190 175 178 190 L62 190 Q50 175 54 150 Z" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+    <path d="M62 188 L116 188 L112 320 L70 320 Z M124 188 L178 188 L170 320 L128 320 Z" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+    <circle cx="120" cy="112" r="3.5" fill="var(--muted)"/><circle cx="120" cy="112" r="22" fill="none" stroke="var(--muted)" stroke-dasharray="3 4" opacity=".6"/>
+    ${zone('Left abdomen', 82, 118, 22, 30)}${zone('Right abdomen', 158, 118, 22, 30)}${zone('Left front thigh', 92, 250, 18, 42)}${zone('Right front thigh', 148, 250, 18, 42)}
+    </svg><p class="small muted" style="text-align:center;margin:4px 0 0">Shown as you look down at yourself. Tap a zone to choose it.</p>`;
+}
+function flowSite(f) {
+  const sug = suggestedSite(), sel = f.site || sug, last = lastSite();
+  return `<div class="card"><h2>Your injection site today</h2>
+      <p style="font-size:20px;font-weight:700;margin:4px 0">${esc(sel)}</p>
+      <p class="small muted">${sel === sug ? 'Suggested by the rotation: left thigh → right thigh → left abdomen → right abdomen.' : `You chose this site. The rotation suggests ${esc(sug)}.`}${last ? ` Last time: ${esc(last)}.` : ''}</p>
+      ${bodySVG(sel)}
+      <label class="f">Or choose a different site</label>
+      ${SITES.map(s => `<label class="opt ${s === sel ? 'on' : ''}"><input type="radio" name="site" data-act-change="choose-site" value="${esc(s)}" ${s === sel ? 'checked' : ''}><span>${esc(s)}${s === sug ? ' <span class="chip">suggested</span>' : ''}${s === last ? ' <span class="chip" style="background:var(--warn-soft);color:var(--warn)">last used</span>' : ''}</span></label>`).join('')}</div>
+    <div class="note n-info small">Front of thigh or abdomen (at least 5 cm from the navel). At least 3 cm from the last spot. Avoid skin that is bruised, tender, red, hard, scarred, stretch-marked, or has psoriasis plaques.</div>
+    <button class="btn block" data-act="site-confirm">Confirm site</button>`;
+}
+function flowInject(f) {
+  const sec = (t, items) => `<div class="card"><h2>${t}</h2><ol style="padding-left:20px;margin:4px 0 0">${items.map(x => `<li style="margin:6px 0">${x}</li>`).join('')}</ol></div>`;
+  return `<div class="note n-ok"><b>Ready to inject: ${esc(f.site)}</b>Work through each section in order.</div>
+    ${sec('1. Prepare the site', ['Wash your hands with soap and water.','Clean the site with an alcohol swab and let it air-dry fully (wet alcohol stings).','Optional: hold a cloth-wrapped ice pack on the site for 1–2 minutes to numb it.'])}
+    ${sec('2. Prepare the pen', ['Take the pen out of its carton now.','Check the expiry date on the pen.','Check the liquid in the window: clear and colourless to pale yellow. Small air bubbles are fine.','Do <b>not</b> use it if the liquid is cloudy, discoloured or has particles, or if the pen looks damaged. Never shake the pen.','Pull the yellow cap straight off <b>only when you are ready</b>. Do not recap it or touch the needle guard.'])}
+    ${sec('3. Inject', ['Gently stretch or pinch the skin at the site.','Place the pen at 90°, flat against the skin.','Push the pen firmly onto the skin, then press the blue start button. A click means it has started.','Keep holding firmly for about <b>15 seconds</b>, until the window turns fully yellow.','Lift the pen straight off.'])}
+    ${sec('4. After the injection', ['Press a cotton ball or gauze on the spot. <b>Do not rub.</b>','Apply a plaster if needed.','Wear loose clothing over the site.'])}
+    ${sec('5. Dispose of the pen', ['Drop the pen straight into the sharps container.','Never recap, bend or remove the needle; the needle guard locks after use.','Seal and dispose of the container when it is about ¾ full; tape the lid shut. Never put sharps in the blue recycling bin.'])}
+    <details class="acc"><summary>Something went wrong?</summary><div class="in">
+      <div class="note n-warn"><b>Pen looks faulty before injecting?</b>Cloudy liquid, particles or damage: don’t use it. Keep it for the pharmacy, take another carton out (it needs its own warm-up) and restart from Prepare.</div>
+      <div class="note n-warn"><b>Window not fully yellow, or liquid leaked out?</b>Do not inject a second pen. Call the clinic or pharmacy.</div>
+      <label class="f">Describe what happened (saved in the log)</label><textarea data-bind="flow.problem" placeholder="e.g. window only half yellow">${esc(f.problem)}</textarea>
+      ${contactButtons()}</div></details>
+    <button class="btn block" data-act="inject-done">Injection complete</button>`;
+}
+function flowMonitor(f) {
+  const emerg = `<div class="note n-bad"><b>Call 995 now if you get</b>swelling of the face, lips, tongue or throat; trouble breathing or swallowing; wheeze; widespread hives; or faintness.<div class="row" style="margin-top:8px"><a class="btn bad" href="tel:995">Call 995</a></div></div>`;
+  if (!f.monAck) {
+    return `<div class="note n-ok"><b>Injection logged</b>${esc(fmtDate(f.injDate))} at ${esc(f.injTime)} · ${esc(f.site)}</div>
+      <div class="card timer"><div class="clock" data-timer="mon" data-end="${f.monEnd}" data-total="${MON_MS}">${mmss(f.monEnd - Date.now())}</div>
+        <div class="lbl">${f.monDone ? 'Monitoring complete' : 'Watching for any reaction'}</div><div class="bar"><i data-bar="mon" style="width:${f.monDone ? 100 : 0}%"></i></div></div>
+      ${emerg}
+      <div class="card small"><b>While you wait</b><ul class="dots"><li>Rest, and notice how you feel.</li><li>Mild redness, itch or swelling at the site is common and usually settles in 3–5 days.</li></ul></div>
+      ${f.monDone ? `<button class="btn block" data-act="ack" data-kind="mon">Continue</button>` : `<button class="btn ghost block" data-act="mon-early">I need to answer early</button>
+      <div class="note n-info small" style="margin-top:12px">Keep the app open so the alarm can sound.${S.settings.useShortcut ? '' : ' <button class="btn sm sec" data-act="timer-cal" data-kind="mon" style="margin-top:6px">Backup alert in Calendar</button>'}</div>`}`;
+  }
+  const sym = f.sym;
+  return `<div class="card"><h2>Are you experiencing any symptoms?</h2><p class="small muted">Anything new since the injection: at the site or anywhere else.</p>
+      <label class="opt ${sym === 'No' ? 'on' : ''}"><input type="radio" name="sym" data-act-change="sym" value="No" ${sym === 'No' ? 'checked' : ''}><span><b>1.</b> No</span></label>
+      <label class="opt ${sym === 'Yes' ? 'on' : ''}"><input type="radio" name="sym" data-act-change="sym" value="Yes" ${sym === 'Yes' ? 'checked' : ''}><span><b>2.</b> Yes</span></label>
+      ${sym === 'Yes' ? `<label class="f">What are you experiencing?</label><textarea data-bind="flow.symText" placeholder="e.g. itchy red patch at the site, about 2 cm">${esc(f.symText)}</textarea>` : ''}</div>
+    ${sym === 'Yes' ? emerg + `<div class="note n-warn"><b>Not an emergency?</b>Mild site reactions: cold compress, don’t rub. For anything else, check the Side Effects page and contact the clinic if unsure.</div>` : ''}
+    <button class="btn block" data-act="sym-save" ${sym ? '' : 'disabled'}>Save and finish</button>`;
+}
+function flowDone(f) {
+  const due = addDays(f.injDate, 14), stock = penStock();
+  return `<div class="note n-ok"><b>All done, ${esc(S.settings.name || '')}.</b>Your injection has been logged.</div>
+    <div class="card">${statRow('Injected', `${esc(fmtShort(f.injDate))} ${esc(f.injTime)}`)}${statRow('Site', esc(f.site))}
+      ${statRow('Lot / expiry', `${esc(f.pen && f.pen.lot || '—')} / ${esc(f.pen && f.pen.expiry || '—')}`)}${statRow('Symptoms at 30 min', esc(f.sym || '—'))}
+      ${statRow('Next dose due', esc(fmtDate(due)))}${statRow('Next site', esc(suggestedSite()))}</div>
+    <div class="card"><h2>Set your next reminder</h2><p class="small muted">Adds a reminder 13 days from today (the evening before your next dose)${S.settings.doseDayReminder ? ', plus one on the day' : ''}. Your phone will show the event to confirm.</p>
+      ${calBlock('dose', doseReminderEvents(f.injDate), 'Add reminder to iPhone Calendar')}</div>
+    ${stock !== null && stock <= 1 ? `<div class="note n-warn"><b>Time to collect</b>${stock} pen${stock === 1 ? '' : 's'} left: collect your next prescription now so a dose is always in hand. <a href="#/rx">Prescription Log</a></div>` : ''}
+    <div class="card small"><b>Over the next 48 hours</b><ul class="dots"><li>Watch the site. Cold compress if sore; don’t rub.</li><li>See a doctor the same day if redness spreads beyond about 5 cm or worsens after 48 h, or there is pus, red streaks or fever.</li></ul>
+      <button class="btn sm sec" data-act="nav" data-to="site" style="margin-top:8px">Injection site care</button></div>
+    <button class="btn block" data-act="flow-finish">Finish</button>`;
+}
+
+/* ---------- PRESCRIPTION LOG ---------- */
+function rxDraft() {
+  if (!S.drafts.rx) { const st = penStock(); S.drafts.rx = {date:todayISO(), pens:2, pensBefore:st === null ? 0 : st, boxes:[], notes:''}; }
+  const d = S.drafts.rx, T = (+d.pensBefore || 0) + (+d.pens || 0), base = rxBase(d.date);
+  d.base = base; d.reminderDate = rxReminderDate(d.date, T, base); d.supplyEnd = rxSupplyEnd(base, T); return d;
+}
+P.rx = () => {
+  const d = rxDraft(), rx = lastRx(), stock = penStock(), saved = S.ui.rxSaved && S.prescriptions.find(r => r.id === S.ui.rxSaved);
+  const T = (+d.pensBefore || 0) + (+d.pens || 0);
+  const savedBlock = saved ? `<div class="note n-ok"><b>Collection saved</b>${esc(saved.pens)} pens on ${esc(fmtShort(saved.date))} · ${(+saved.pensBefore || 0) + (+saved.pens || 0)} pens in hand. Now set your collection reminder:</div>
+    <div class="card">${calBlock('rx', [{start:atLocal(saved.reminderDate, '09:00'), mins:30, title:'Collect next Amgevita prescription',
+      desc:`You should now have 1 Amgevita pen left. Collect your next prescription so a dose is always in hand (supply runs out around ${fmtDate(saved.supplyEnd)}). Book the review if the prescription needs renewing.`}], 'Add collection reminder to iPhone Calendar')}
+      <button class="btn ghost block" style="margin-top:10px" data-act="rx-dismiss">Done</button></div>` : '';
+  return shell('Prescription Log', `
+    ${savedBlock}
+    <div class="card"><h2>Supply</h2>${statRow('Last collection', rx ? `${esc(fmtShort(rx.date))} · ${esc(rx.pens)} pens` : '—')}
+      ${statRow('Pens in hand', stock === null ? '—' : String(stock), 'pens')}${rx ? statRow('Collection reminder', esc(fmtShort(rx.reminderDate)), 'rxrule') : ''}</div>
+    <div class="card"><h2>Record a new collection</h2>
+      <label class="f">Date collected</label><input type="date" data-bind="drafts.rx.date" value="${esc(d.date)}">
+      <label class="f">Number of pens received</label>
+      <div class="row">${[1, 2, 4, 6].map(n => `<button class="btn sm ${+d.pens === n ? '' : 'ghost'}" data-act="rx-pens" data-n="${n}">${n}</button>`).join('')}<input type="number" min="1" max="26" inputmode="numeric" style="width:90px;flex:none" data-bind="drafts.rx.pens" value="${esc(d.pens)}"></div>
+      <label class="f">Unused pens you still had at home before this collection</label>
+      <input type="number" min="0" max="26" inputmode="numeric" data-bind="drafts.rx.pensBefore" value="${esc(d.pensBefore)}">
+      <p class="small muted" style="margin:6px 0 0">Please count the pens in your fridge and correct this if needed${stock !== null ? ` (the app expects ${stock})` : ''}.</p>
+      <div class="note n-info" style="margin-top:12px"><b>${T} pens in hand after this collection</b>Enough until about ${esc(fmtDate(d.supplyEnd))}. Collection reminder: <b style="display:inline">${esc(fmtDate(d.reminderDate))}</b>, when you’ll have 1 pen left. <button class="info" data-act="info" data-k="rxrule" aria-label="How is this worked out?"><span>i</span></button></div>
+      <h3>Boxes</h3><p class="small muted" style="margin:0">Photograph each box’s 2D barcode, or add the details by hand.</p>
+      <div class="row" style="margin-top:8px"><button class="btn sec" data-act="scan" data-target="rx">${I.cam} Scan a box</button><button class="btn ghost" data-act="rx-addbox">Add by hand</button></div>
+      <div id="scanStatus"></div>
+      ${d.boxes.map((b, i) => `<div class="boxitem"><div class="row" style="justify-content:space-between"><b>Box ${i + 1}</b><button class="x" data-act="rx-delbox" data-i="${i}" aria-label="Remove box">×</button></div>${penFields(b, `drafts.rx.boxes.${i}`)}</div>`).join('')}
+      <label class="f">Notes (optional)</label><textarea data-bind="drafts.rx.notes" placeholder="e.g. pharmacy, receipt number">${esc(d.notes)}</textarea>
+      <button class="btn block" style="margin-top:12px" data-act="rx-save">Save collection</button></div>
+    <div class="card"><h2>Other recurring reminders</h2><p class="small muted">Pick one, choose the first date, and add it to your calendar.</p>
+      <label class="f">Reminder</label><select data-act-change="recur-pick">${RECUR.map((r, i) => `<option value="${i}" ${+S.ui.recur === i ? 'selected' : ''}>${esc(r.t)}${r.rr ? ` (${r.rr.includes('YEAR') ? 'yearly' : 'monthly'})` : ''}</option>`).join('')}</select>
+      <label class="f">First date</label><input type="date" data-act-change="recur-date" value="${esc(S.ui.recurDate || addDays(todayISO(), 7))}">
+      <div style="margin-top:10px">${recurBlock()}</div></div>
+    <button class="btn ghost block" data-act="logs-tab" data-tab="rx">View the full Prescription Log</button>`);
+};
+function recurBlock() {
+  const r = RECUR[+S.ui.recur || 0]; const dt = S.ui.recurDate || addDays(todayISO(), 7);
+  return calBlock('recur', [{start:atLocal(dt, '09:00'), mins:15, title:r.t, desc:'Reminder from eekBeek.', rrule:r.rr}], 'Add to iPhone Calendar');
+}
+
+/* ---------- HOLD DOSE ---------- */
+function holdDraft() {
+  if (!S.drafts.hold) S.drafts.hold = {doseDate:nextDue() || todayISO(), reasons:[], details:'', advisedBy:'', advisedOther:'', clinicInformed:'', plannedRestart:'', restartedOn:''};
+  return S.drafts.hold;
+}
+P.hold = () => {
+  const d = holdDraft(), saved = S.ui.holdSaved && S.holds.find(h => h.id === S.ui.holdSaved);
+  const ok = d.reasons.length && d.advisedBy && d.clinicInformed;
+  const recent = [...S.holds].sort((a, b) => (b.doseDate || '').localeCompare(a.doseDate || '')).slice(0, 3);
+  return shell('Hold Dose', `
+    ${saved ? `<div class="note n-ok"><b>Held dose logged</b>${esc(fmtShort(saved.doseDate))}: ${esc(saved.reasons)}</div>
+      ${saved.plannedRestart ? `<div class="card"><h2>Restart reminder</h2>${calBlock('restart', [{start:atLocal(saved.plannedRestart, S.settings.reminderTime), mins:15, title:'Planned Amgevita restart', desc:`Planned restart after a held dose (${saved.reasons}). Do the health check first.`}])}</div>` : ''}
+      <button class="btn ghost block" data-act="hold-dismiss" style="margin-bottom:12px">Log another held dose</button>` : `
+    <div class="note n-info">Never stop long-term on your own, but holding a single dose during an active infection is standard. Always tell the rheumatology clinic when a dose is held, and agree when to restart.</div>
+    <div class="card"><label class="f" style="margin-top:0">Date of the dose being held</label><input type="date" data-bind="drafts.hold.doseDate" value="${esc(d.doseDate)}">
+      <label class="f">Why is the dose being held? (choose all that apply)</label>
+      ${HOLD_REASONS.map(r => `<label class="opt ${d.reasons.includes(r) ? 'on' : ''}"><input type="checkbox" data-act-change="hold-reason" value="${esc(r)}" ${d.reasons.includes(r) ? 'checked' : ''}><span>${esc(r)}</span></label>`).join('')}
+      <label class="f">Details</label><textarea data-bind="drafts.hold.details" placeholder="Symptoms, temperature, medicines started, etc.">${esc(d.details)}</textarea>
+      <label class="f">Who advised holding the dose?</label>
+      ${ADVISERS.map(a => `<label class="opt ${d.advisedBy === a ? 'on' : ''}"><input type="radio" name="adv" data-act-change="hold-adv" value="${esc(a)}" ${d.advisedBy === a ? 'checked' : ''}><span>${esc(a)}</span></label>`).join('')}
+      ${d.advisedBy === 'Other' ? `<input data-bind="drafts.hold.advisedOther" placeholder="Who?" value="${esc(d.advisedOther)}">` : ''}
+      <label class="f">Has the rheumatology clinic been told?</label>
+      <div class="seg" style="display:inline-flex">${['Yes', 'Not yet'].map(v => `<button class="${d.clinicInformed === v ? 'on' : ''}" data-act="hold-inf" data-v="${v}">${v}</button>`).join('')}</div>
+      ${d.clinicInformed === 'Not yet' ? `<div class="note n-warn" style="margin-top:10px">Please tell the clinic about the held dose and agree when to restart.</div>${contactButtons()}` : ''}
+      <div class="kv"><div><label class="f">Planned restart (optional)</label><input type="date" data-bind="drafts.hold.plannedRestart" value="${esc(d.plannedRestart)}"></div>
+      <div><label class="f">Restarted on (optional)</label><input type="date" data-bind="drafts.hold.restartedOn" value="${esc(d.restartedOn)}"></div></div>
+      <button class="btn block" style="margin-top:14px" data-act="hold-save" ${ok ? '' : 'disabled'}>Log held dose</button>
+      ${ok ? '' : '<p class="small muted" style="text-align:center;margin:6px 0 0">Choose a reason, who advised, and whether the clinic knows.</p>'}</div>`}
+    ${recent.length ? `<div class="card"><h2>Recent held doses</h2><ul class="clean">${recent.map(h => `<li data-act="edit" data-tab="hold" data-id="${h.id}" style="cursor:pointer"><div><b>${esc(fmtShort(h.doseDate))}</b> · ${esc(h.reasons)}<br><span class="small muted">${h.restartedOn ? 'Restarted ' + esc(fmtShort(h.restartedOn)) : 'Not restarted yet — tap to update'}</span></div></li>`).join('')}</ul></div>` : ''}
+    <button class="btn ghost block" data-act="nav" data-to="pause">When should I pause?</button>`);
+};
+
+/* ---------- INFO PAGES ---------- */
+P.site = () => shell('Injection Site Care', `
+  <div class="note n-info">${esc(SITECARE.intro)}</div>
+  <div class="card"><h2>Prevent irritation</h2><ul class="clean">${SITECARE.prevent.map(t => `<li><span class="tag t-do">✓</span><span>${esc(t)}</span></li>`).join('')}</ul></div>
+  <div class="card"><h2>Ease a reaction</h2><ul class="clean">${SITECARE.ease.map(t => `<li><span class="tag t-do">✓</span><span>${esc(t)}</span></li>`).join('')}</ul></div>
+  <div class="note n-bad"><b>Signs of site infection: see a doctor the same day</b><ul>${SITECARE.infection.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+  <div class="row"><button class="btn sec" data-act="nav" data-to="side">Side effects</button><button class="btn sec" data-act="note-new" data-text="Site reaction: ">Note a reaction</button></div>`);
+
+function lifeList(topicId) {
+  if (!S.lifestyle) S.lifestyle = {};
+  if (!S.lifestyle[topicId]) return lifeDefaults(LIFE.find(t => t.id === topicId));
+  return S.lifestyle[topicId];
+}
+P.life = () => shell('Lifestyle Guide', `
+  <p class="sub" style="font-size:15px">Dos and don’ts while on adalimumab. Tap a topic to open it. You can remove any tip (× button) and add your own.</p>
+  ${LIFE.map(t => { const items = lifeList(t.id), open = S.ui.lifeOpen === t.id;
+    return `<details class="acc" ${open ? 'open' : ''} data-topic="${t.id}"><summary data-act="life-toggle" data-topic="${t.id}">${esc(t.name)} <span class="chip" style="margin-left:auto;margin-right:8px">${items.length}</span></summary><div class="in">
+      ${t.intro ? `<p class="small muted" style="margin-top:0">${esc(t.intro)}</p>` : ''}
+      <ul class="clean">${items.map(it => `<li><span class="tag ${it.kind === 'dont' ? 't-dont' : 't-do'}" title="${it.kind === 'dont' ? "Don't" : 'Do'}">${it.kind === 'dont' ? '✕' : '✓'}</span><span>${esc(it.text)}${it.def ? '' : ' <span class="chip">mine</span>'}</span><button class="x" data-act="life-del" data-topic="${t.id}" data-id="${it.id}" aria-label="Remove tip">×</button></li>`).join('') || '<li class="muted">No tips. Add one below or restore the defaults.</li>'}</ul>
+      <div class="row" style="margin-top:10px;flex-wrap:nowrap"><div class="seg" data-topic="${t.id}"><button class="on" data-act="life-kind" data-k="do">Do</button><button data-act="life-kind" data-k="dont">Don’t</button></div>
+        <input id="add-${t.id}" placeholder="Add your own tip" style="flex:1;min-width:0"></div>
+      <div class="row" style="margin-top:8px"><button class="btn sm" data-act="life-add" data-topic="${t.id}">Add tip</button><button class="btn sm ghost" data-act="life-restore" data-topic="${t.id}">Restore default tips</button></div>
+    </div></details>`; }).join('')}`);
+
+P.side = () => shell('Side Effects', `
+  <div class="note n-bad"><b>Emergency: call 995 or go to A&amp;E now</b><ul>${EMERG.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    <p style="margin:8px 0 0;color:var(--ink)">Do not inject. Show the Patient Reminder Card to whoever treats you.</p><div class="row" style="margin-top:8px"><a class="btn bad" href="tel:995">Call 995</a></div></div>
+  <div class="note n-warn"><b>Same day: contact the clinic or see a doctor</b><ul>${SAMEDAY.map(t => `<li>${esc(t)}</li>`).join('')}</ul><div style="margin-top:8px">${contactButtons()}</div></div>
+  <div class="card"><h2>Common side effects</h2><p class="small muted" style="margin-top:0">Most are mild and settle. Report anything that lasts beyond a week or keeps coming back. Seek treatment for infections earlier than you normally would.</p>
+    ${COMMON.map(([n, w, c]) => `<div style="padding:10px 0;border-top:1px solid var(--line)"><b>${esc(n)}</b><div class="small" style="margin-top:4px"><span class="tag t-do" style="width:auto;padding:0 6px;height:20px;font-size:12px">What to do</span> ${esc(w)}</div><div class="small" style="margin-top:4px"><span class="tag t-dont" style="width:auto;padding:0 6px;height:20px;font-size:12px">Call the clinic if</span> ${esc(c)}</div></div>`).join('')}</div>
+  <details class="acc"><summary>Seeing another doctor (GP, A&amp;E, dentist)</summary><div class="in"><p class="small muted" style="margin-top:0">Open every non-rheumatology visit with:</p><p class="quote">${esc('“I have spondyloarthritis and inject adalimumab (Amgevita) every 2 weeks; it suppresses my immune system.”')}</p>
+    <ul class="clean">${OTHERDOC.map(t => `<li><span class="tag t-do">✓</span><span>${esc(t)}</span></li>`).join('')}</ul></div></details>
+  <button class="btn sec block" data-act="note-new" data-text="Symptom: ">Keep a symptom note</button>`);
+
+P.vax = () => {
+  const q = (S.ui.vaxQ || '').trim().toLowerCase();
+  const match = v => !q || (v.n + ' ' + (v.d || '')).toLowerCase().includes(q);
+  const a = VAX_AVOID.filter(match), o = VAX_OK.filter(match);
+  const item = v => `<li><b>${esc(v.n)}</b>${v.d ? `<div class="small muted">${esc(v.d)}</div>` : ''}<div class="links">${v.l.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div></li>`;
+  return shell('Vaccinations', `
+    <div class="note n-info">Live vaccines are off-limits on adalimumab; non-live (inactivated) vaccines are safe and encouraged. <b style="display:inline">Confirm any vaccine with your rheumatologist first.</b></div>
+    <input type="search" placeholder="Search a vaccine, e.g. typhoid" value="${esc(S.ui.vaxQ || '')}" data-act-input="vax-q" style="margin-bottom:12px">
+    ${q && !a.length && !o.length ? `<div class="note n-warn"><b>“${esc(S.ui.vaxQ)}” is not on this list.</b>Please consult your rheumatologist or another expert (e.g. a travel clinic doctor) before having it, and mention that you are on adalimumab.</div>` : ''}
+    ${a.length ? `<div class="card"><h2 style="color:var(--bad)">✕ Avoid: live vaccines</h2><ul class="clean vax">${a.map(item).join('')}</ul></div>` : ''}
+    ${o.length ? `<div class="card"><h2 style="color:var(--ok)">✓ Generally safe: non-live vaccines</h2><ul class="clean vax">${o.map(item).join('')}</ul></div>` : ''}
+    <div class="card"><h2>Good to know</h2><ul class="clean">
+      ${['Have the flu vaccine every year.','Ask about Shingrix and the pneumococcal vaccine if not already done.','Hospital staff vaccine drives: tell occupational health you cannot receive live vaccines.','Household members can usually have live vaccines; take extra hygiene care after a family member’s rotavirus vaccine (nappies) or a chickenpox/shingles vaccine rash.','A baby exposed to adalimumab in late pregnancy should have no live vaccines (e.g. BCG, rotavirus) in the first months without paediatric advice.','If a live vaccine is essential, the biologic usually stops for months before and after: plan it with the rheumatologist.'].map(t => `<li><span class="tag t-do">✓</span><span>${esc(t)}</span></li>`).join('')}</ul></div>
+    <div class="note n-warn"><b>Vaccine not listed here?</b>Consult your rheumatologist or an expert before having it.</div>
+    <div class="card"><h2>General references</h2><ul class="clean vax">${VAX_GENERAL.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a></li>`).join('')}</ul>
+      <p class="small muted">Green Book links are UK national guidance; Singapore follows similar principles. Your clinic’s advice takes priority.</p></div>`);
+};
+
+P.pause = () => shell('Pause Injection', `
+  <div class="note n-info">Never stop long-term on your own, but holding a single dose during an active infection is standard. Always tell the rheumatology clinic when a dose is held, and agree when to restart.</div>
+  <div class="note n-bad"><b>Do not inject your next dose if you have</b><ul><li>A fever (38 °C or higher), chills or feel generally unwell</li><li>An active infection, or have just started antibiotics for one</li><li>A shingles rash or severe cold-sore outbreak</li><li>Recent contact with TB, chickenpox, shingles or measles (until the clinic advises)</li><li>A live vaccine recently, or one planned</li><li>Surgery or a dental extraction coming up that the clinic doesn’t know about</li><li>Any serious side effect (see Side Effects)</li></ul></div>
+  <div class="card"><h2>Situations and what to do</h2>
+    ${PAUSE.map(([s, a, r]) => `<div style="padding:10px 0;border-top:1px solid var(--line)"><b>${esc(s)}</b><div class="small" style="margin-top:3px"><span class="muted">Usual action:</span> ${esc(a)}</div><div class="small"><span class="muted">Typical restart:</span> ${esc(r)}</div></div>`).join('')}</div>
+  <div class="card"><h2>Extended or permanent stop</h2><p class="small muted" style="margin-top:0">The rheumatologist decides.</p><ul class="dots">${PERM.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+  <div class="note n-info"><b>Missed a dose?</b>Inject when remembered, then continue every 2 weeks from the new date (or as the clinic advises). Never double up.</div>
+  <button class="btn block" data-act="nav" data-to="hold">Log a held dose</button>`);
+
+/* ---------- NOTES ---------- */
+P.notes = () => {
+  const q = (S.ui.noteQ || '').toLowerCase(), filt = S.ui.noteFilter || 'all';
+  const list = [...S.notes].sort(byDateDesc).filter(n => (filt === 'all' || n.kind === filt) && (!q || (n.text || '').toLowerCase().includes(q)));
+  const draft = S.ui.noteDraft || '';
+  return shell('Notes', `
+    <div class="card"><label class="f" style="margin-top:0">New note</label><textarea id="noteText" data-act-input="note-draft" placeholder="Anything relevant to your condition: symptoms, flares, questions for the next review…">${esc(draft)}</textarea>
+      <label class="opt ${S.ui.noteQ4R ? 'on' : ''}" style="margin-top:8px"><input type="checkbox" data-act-change="note-q4r" ${S.ui.noteQ4R ? 'checked' : ''}><span>This is a question for my next review</span></label>
+      <button class="btn block" data-act="note-save">Save note</button></div>
+    <div class="tabs">${[['all','All'],['Note','Notes'],['Question for review','Questions for review']].map(([k, t]) => `<button class="${filt === k ? 'on' : ''}" data-act="note-filter" data-k="${esc(k)}">${t}</button>`).join('')}</div>
+    <input type="search" placeholder="Search notes" value="${esc(S.ui.noteQ || '')}" data-act-input="note-q" style="margin-bottom:12px">
+    ${list.length ? list.map(n => `<div class="card" data-act="edit" data-tab="notes" data-id="${n.id}" style="cursor:pointer"><div class="small muted">${esc(fmtShort(n.date))} ${esc(n.time)}${n.kind === 'Question for review' ? ' · <span class="chip">question</span>' : ''}</div><div style="white-space:pre-wrap;margin-top:4px">${esc(n.text)}</div></div>`).join('') : '<p class="muted" style="text-align:center">No notes yet.</p>'}`);
+};
+
+/* ---------- FLARE ACTION PLAN ---------- */
+P.flare = () => {
+  const fp = S.flarePlan, recent = [...S.notes].filter(n => n.kind === 'Flare').sort(byDateDesc).slice(0, 3);
+  const ta = (k, label, ph) => `<label class="f">${label}</label><textarea data-bind="flarePlan.${k}" placeholder="${esc(ph)}">${esc(fp[k])}</textarea>`;
+  return shell('Flare Action Plan', `
+    <div class="note n-info">${esc(FLARE.intro)}</div>
+    <div class="note n-bad"><b>Is it something other than a flare?</b><ul>${FLARE.notFlare.map(([a, b]) => `<li><b style="display:inline">${esc(a)}:</b> ${esc(b)}</li>`).join('')}</ul></div>
+    <div class="card"><h2>Common flare signs</h2><ul class="dots">${FLARE.signs.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+    <div class="card"><h2>What to do</h2><ul class="clean">${FLARE.steps.map(t => `<li><span class="tag t-do">✓</span><span>${esc(t)}</span></li>`).join('')}
+      ${FLARE.dont.map(t => `<li><span class="tag t-dont">✕</span><span>${esc(t)}</span></li>`).join('')}</ul></div>
+    <div class="note n-warn"><b>Contact the rheumatology clinic if</b><ul>${FLARE.call.map(t => `<li>${esc(t)}</li>`).join('')}</ul><div style="margin-top:8px">${contactButtons()}</div></div>
+    <div class="card"><h2>My plan</h2><p class="small muted" style="margin-top:0">Fill this in with your rheumatologist. It saves as you type.</p>
+      ${ta('signs', 'My usual flare signs', 'e.g. lower back stiffness over 1 hour in the morning, right heel pain')}
+      ${ta('meds', 'Medicines my doctor agreed I can use in a flare (name, dose, for how long)', 'As written by your doctor')}
+      ${ta('helps', 'What helps me', 'e.g. hot shower, stretching routine, swimming')}
+      ${ta('contact', 'When and who I should call', 'e.g. rheumatology nurse line if not better in 1 week')}</div>
+    <button class="btn block" data-act="flare-log">${I.flame} Log a flare</button>
+    ${recent.length ? `<div class="card" style="margin-top:12px"><h2>Recent flares</h2>${recent.map(n => `<div data-act="edit" data-tab="notes" data-id="${n.id}" style="padding:8px 0;border-top:1px solid var(--line);cursor:pointer"><div class="small muted">${esc(fmtShort(n.date))}</div><div class="small" style="white-space:pre-wrap">${esc(n.text)}</div></div>`).join('')}</div>` : ''}`);
+};
+
+/* ---------- TRAVEL ---------- */
+P.travel = () => {
+  const T = S.travel, done = Object.values(T.checked).filter(Boolean).length;
+  const item = (id, text, custom) => { const warn = text.startsWith('!'), t = text.replace(/^!/, '');
+    return `<label class="opt ${T.checked[id] ? 'on done' : ''}"><input type="checkbox" data-act-change="trav" data-id="${id}" ${T.checked[id] ? 'checked' : ''}><span>${warn ? '<b style="color:var(--bad)">Important: </b>' : ''}${esc(t)}${custom ? ' <span class="chip">mine</span>' : ''}</span>${custom ? `<button class="x" data-act="trav-del" data-id="${id}" aria-label="Remove item">×</button>` : ''}</label>`; };
+  return shell('Travelling with Amgevita', `
+    <div class="note n-info">A packing and planning checklist for trips. Tick items as you go; the ticks stay until you press “Start a new trip”.</div>
+    <div class="card small">${statRow('Ticked', `${done} item${done === 1 ? '' : 's'}`)}
+      ${statRow('Storage rule', '2–8 °C; once only up to 25 °C for 14 days')}</div>
+    ${TRAVEL.map(sec => { const custom = T.custom.filter(c => c.sec === sec.id), open = (S.ui.travOpen || 'before') === sec.id;
+      return `<details class="acc" ${open ? 'open' : ''}><summary data-act="trav-toggle" data-sec="${sec.id}">${esc(sec.name)} <span class="chip" style="margin-left:auto;margin-right:8px">${[...sec.items.map((x, i) => `${sec.id}-${i}`), ...custom.map(c => c.id)].filter(id => T.checked[id]).length}/${sec.items.length + custom.length}</span></summary><div class="in">
+        ${sec.items.map((t, i) => item(`${sec.id}-${i}`, t)).join('')}${custom.map(c => item(c.id, c.text, true)).join('')}
+        <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="tadd-${sec.id}" placeholder="Add your own item" style="flex:1;min-width:0"><button class="btn sm" data-act="trav-add" data-sec="${sec.id}">Add</button></div></div></details>`; }).join('')}
+    <div class="row"><button class="btn ghost" data-act="trav-reset">Start a new trip (clear ticks)</button><button class="btn sec" data-act="nav" data-to="vax">Vaccines</button></div>
+    <div class="card" style="margin-top:12px"><h2>More on pen storage</h2><p class="small muted" style="margin-top:0">The Lifestyle Guide has the full storage dos and don’ts.</p><button class="btn sm sec" data-act="life-open" data-topic="pens">Pen storage tips</button></div>`);
+};
+
+/* ---------- LOGS ---------- */
+P.logs = () => {
+  const tab = S.ui.logTab || 'inj', t = TABS[tab], recs = [...t.list()].sort((a, b) => ((b.date || b.doseDate || '') + (b.time || '')).localeCompare((a.date || a.doseDate || '') + (a.time || '')));
+  const wrapKeys = ['symptomText', 'notes', 'boxesText', 'details', 'reasons', 'text'];
+  const s = S.settings;
+  return shell('My Logs', `
+    <div class="tabs">${Object.entries(TABS).map(([k, v]) => `<button class="${k === tab ? 'on' : ''}" data-act="logs-tab" data-tab="${k}">${esc(v.name)} (${v.list().length})</button>`).join('')}</div>
+    ${recs.length ? `<div class="tbl"><table><thead><tr>${t.cols.map(c => `<th>${esc(c[1])}</th>`).join('')}</tr></thead><tbody>
+      ${recs.map(r => `<tr data-act="edit" data-tab="${tab}" data-id="${r.id}">${t.cols.map(c => { const v = getVal(tab, r, c[0]); return `<td class="${wrapKeys.includes(c[0]) ? 'wrapcell' : ''}">${esc(c[2] === 'date' && isValidISO(v) ? fmtShort(v) : v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="small muted">Tap a row to edit or delete it. Swipe sideways to see every column.</p>` : `<p class="muted" style="text-align:center;margin:30px 0">Nothing logged here yet.</p>`}
+    <button class="btn sec block" style="margin-bottom:10px" data-act="add-row" data-tab="${tab}">Add a row by hand</button>
+    <div class="card"><h2>Spreadsheet</h2><p class="small muted" style="margin-top:0">Your logs are kept inside the app on this phone. This button builds a fresh Excel file from them (tabs: Injection Log, Prescription Log, Hold Dose, Notes), which you can open in Excel or Numbers, or save to Files.</p>
+      <button class="btn block" data-act="export-xlsx">${I.table} Open / share as Excel file</button>
+      ${s.sheetUrl ? `<a class="btn sec block" style="margin-top:10px" href="${esc(s.sheetUrl)}" target="_blank" rel="noopener">Open my Google Sheet ↗</a>` : ''}
+      ${s.sheetSync && s.scriptUrl ? `<p class="small muted" style="margin-bottom:0">Google Sheet copy is on${S.syncQueue.length ? ` · ${S.syncQueue.length} change(s) waiting to send` : ' · up to date'}.</p>` : ''}</div>
+    <div class="card"><h2>Backup</h2>
+      <p class="small muted" style="margin-top:0">A backup is a password-protected Excel file containing everything in the app. It opens in Excel or Numbers with the password, and can be restored into eekBeek on any phone.</p>
+      ${s.emailBackup ? `<div class="status">Automatic e-mail backups are on. ${esc(S.backup.status || 'No backup sent yet.')}</div>` : `<div class="status">Automatic e-mail backups are off. Turn them on in Settings.</div>`}
+      <div class="row" style="margin-top:10px"><button class="btn" data-act="backup-share" ${s.backupPassword ? '' : 'disabled'}>${I.lock} Save / e-mail a protected backup</button></div>
+      ${s.backupPassword ? '' : '<p class="small muted">Set a backup password in Settings first.</p>'}
+      <div class="row" style="margin-top:10px"><button class="btn ghost" data-act="restore">Restore from a backup</button></div></div>`);
+};
+
+/* ---------- SETTINGS ---------- */
+P.settings = () => {
+  const s = S.settings, c = s.contacts;
+  const perm = 'Notification' in window ? Notification.permission : 'unsupported';
+  const field = (label, bind, val, type = 'text', extra = '') => `<label class="f">${label}</label><input type="${type}" data-bind="${bind}" value="${esc(val)}" ${extra}>`;
+  const secret = (label, bind, val, gen) => `<label class="f">${label}</label><div class="pw"><input type="${S.ui.show && S.ui.show[bind] ? 'text' : 'password'}" data-bind="${bind}" value="${esc(val)}" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="btn sm ghost" data-act="pw-show" data-k="${bind}">${S.ui.show && S.ui.show[bind] ? 'Hide' : 'Show'}</button>${gen ? `<button class="btn sm sec" data-act="gen" data-k="${bind}">New</button>` : ''}</div>`;
+  const tog = (key, label, dis) => `<label class="opt ${s[key] ? 'on' : ''}" style="margin-top:10px${dis ? ';opacity:.5' : ''}"><input type="checkbox" data-act-change="toggle" data-key="${key}" ${s[key] ? 'checked' : ''} ${dis ? 'disabled' : ''}><span>${label}</span></label>`;
+  const pwWeak = s.backupPassword && s.backupPassword.length < 10;
+  return shell('Settings', `
+    <div class="card"><h2>You</h2>${field('Name', 'settings.name', s.name)}</div>
+    <div class="card"><h2>Appearance</h2><div class="seg" style="display:inline-flex">${[['auto', 'Match iPhone'], ['light', 'Light'], ['dark', 'Dark']].map(([k, t]) => `<button class="${s.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${t}</button>`).join('')}</div></div>
+    <div class="card"><h2>Contacts</h2><p class="small muted" style="margin-top:0">Used for the “call the clinic” buttons.</p>
+      ${field('Rheumatologist / clinic', 'settings.contacts.rheum', c.rheum, 'tel')}${field('Rheumatology nurse / helpline', 'settings.contacts.nurse', c.nurse, 'tel')}
+      ${field('Pharmacy', 'settings.contacts.pharmacy', c.pharmacy, 'tel')}${field('GP', 'settings.contacts.gp', c.gp, 'tel')}</div>
+    <div class="card"><h2>Reminders</h2>
+      ${field('Time for the “dose due tomorrow” reminder', 'settings.reminderTime', s.reminderTime, 'time')}
+      ${tog('doseDayReminder', 'Also remind me on the dose day (9 am)')}
+      <p class="small muted" style="margin:10px 0 0">Prescription reminders follow the booklet: you’re reminded to collect when 1 pen is left.</p></div>
+    <div class="card"><h2>Timer alarms</h2>
+      <p class="small muted" style="margin-top:0">Web apps on iPhone can’t ring when they are closed or the phone is locked. The app keeps the screen awake during timers and beeps when time is up (turn the silent switch off).</p>
+      <button class="btn sec block" data-act="notif" ${perm === 'granted' || perm === 'unsupported' ? 'disabled' : ''}>${perm === 'granted' ? 'Notifications are on' : perm === 'unsupported' ? 'Notifications need the Home Screen app (iOS 16.4+)' : 'Turn on notifications'}</button>
+      ${tog('useShortcut', 'Also start an iPhone Clock timer using a Shortcut (rings even when locked; setup steps in the README)')}
+      ${s.useShortcut ? field('Shortcut name', 'settings.shortcutName', s.shortcutName) : ''}</div>
+    <div class="card"><h2>Backup password</h2>
+      <p class="small muted" style="margin-top:0">Locks every backup file. You’ll need it to open a backup in Excel or to restore one. Store it in the iPhone Passwords app. If it is lost, the backups can’t be opened.</p>
+      ${secret('Backup password (10+ characters)', 'settings.backupPassword', s.backupPassword)}
+      ${pwWeak ? '<div class="note n-warn" style="margin-top:8px">Use at least 10 characters. A short phrase of 3–4 random words works well.</div>' : ''}</div>
+    <div class="card"><h2>Google connection (optional)</h2>
+      <p class="small muted" style="margin-top:0">Needed for automatic e-mailed backups and the live Google Sheet copy. Set up your own Apps Script by following README section 6, then paste its details here.</p>
+      ${field('Apps Script web app URL', 'settings.scriptUrl', s.scriptUrl, 'url', 'placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off"')}
+      ${secret('Script password (TOKEN)', 'settings.scriptToken', s.scriptToken, true)}
+      <p class="small muted" style="margin:6px 0 0">“New” creates a strong random password. Copy it into the TOKEN line of your script. Never share the URL or TOKEN, or show them in screenshots.</p>
+      ${s.scriptToken ? '<button class="btn sm ghost" style="margin-top:8px" data-act="copy-token">Copy TOKEN</button>' : ''}
+      <hr>
+      ${tog('emailBackup', 'E-mail a protected backup automatically: after every injection, plus weekly if anything else changed', TEST)}
+      ${s.emailBackup ? `<div class="status">${esc(S.backup.status || 'No backup sent yet.')}${S.backup.dirty ? ' · changes since last backup' : ''}</div>
+        <button class="btn sm sec" style="margin-top:8px" data-act="backup-now" ${scriptReady() && s.backupPassword ? '' : 'disabled'}>Send a backup now</button>` : ''}
+      ${tog('sheetSync', 'Also copy every record to a live Google Sheet', TEST)}
+      ${s.sheetSync ? `${field('Link to open your Google Sheet', 'settings.sheetUrl', s.sheetUrl, 'url', 'placeholder="https://docs.google.com/spreadsheets/…"')}
+        <button class="btn sm sec" style="margin-top:10px" data-act="sync-all" ${scriptReady() ? '' : 'disabled'}>Send all records to the Google Sheet now</button>` : ''}
+      ${TEST ? '<p class="small muted">Switched off in practice mode so practice data never reaches your e-mail or Sheet.</p>' : ''}</div>
+    <div class="card"><h2>Practice mode</h2><p class="small muted" style="margin-top:0">Run through the whole injection process with 20-second timers. Practice mode keeps its own separate data, so your real logs are never touched.</p>
+      <button class="btn ${TEST ? '' : 'sec'} block" data-act="${TEST ? 'exit-test' : 'enter-test'}">${TEST ? 'Exit practice mode' : 'Start practice mode'}</button></div>
+    <div class="card"><h2>Data</h2><div class="row"><button class="btn bad" data-act="reset">Erase all ${TEST ? 'practice ' : ''}data</button></div>
+      <p class="small muted">${esc(APP_NAME)} version ${APP_VERSION}</p></div>`);
+};
+
+/* =========================================================================
+   RENDER + ROUTER
+   ========================================================================= */
+function applyTheme() {
+  const t = S.settings.theme; if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  const dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  $$('meta[name=theme-color]').forEach(m => { m.removeAttribute('media'); m.content = dark ? '#0d0d0f' : '#f7f5ee'; });
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+function route() { return (location.hash.replace(/^#\/?/, '').split('?')[0]) || 'home'; }
+let lastRoute = null;
+function render() {
+  const r = route(), fn = P[r] || P.home;
+  const scroll = r === lastRoute ? window.scrollY : 0;
+  // keep focus/caret for in-place re-renders while typing
+  const act = document.activeElement, bind = act && (act.dataset.bind || act.dataset.actInput), sel = act && act.selectionStart;
+  $('#app').innerHTML = fn();
+  window.scrollTo(0, scroll); lastRoute = r;
+  if (bind) { const el = $(`[data-bind="${bind}"],[data-act-input="${bind}"]`); if (el) { el.focus(); try { el.setSelectionRange(sel, sel); } catch (e) {} } }
+  clearInterval(ticker);
+  if ($('[data-timer]')) { ticker = setInterval(tick, 500); tick(); keepAwake(true); } else keepAwake(false);
+  if (r === 'inject' && S.flow) {
+    if (S.flow.step === 'warm' && S.flow.warmDone && !S.flow.warmAck) timerFinishedModal('warm');
+    if (S.flow.step === 'monitor' && S.flow.monDone && !S.flow.monAck) timerFinishedModal('mon');
+  }
+}
+function go(to) { if (route() === to) render(); else location.hash = '#/' + to; }
+window.addEventListener('hashchange', () => { closeModal(); if (S.ui.editHome && route() !== 'home') { S.ui.editHome = false; save(); } render(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { flushSync(); maybeAutoBackup(); if ($('[data-timer]')) { tick(); keepAwake(true); } } });
+
+/* ---------- data-bind: write input values into state ---------- */
+function setPath(path, value) {
+  const parts = path.split('.'); let o = S;
+  for (let i = 0; i < parts.length - 1; i++) { const k = parts[i]; if (o[k] == null) o[k] = /^\d+$/.test(parts[i + 1]) ? [] : {}; o = o[k]; }
+  o[parts[parts.length - 1]] = value;
+}
+const RERENDER_ON = /^(drafts\.rx\.(pens|pensBefore))$/;
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.bind) {
+    let v = el.value; if (el.type === 'number') v = v === '' ? '' : +v;
+    setPath(el.dataset.bind, v); if (/^flarePlan\./.test(el.dataset.bind)) markDirty();
+    save();
+    if (el.type !== 'date' && RERENDER_ON.test(el.dataset.bind)) render();
+    return;
+  }
+  const a = el.dataset.actInput; if (!a) return;
+  if (a === 'vax-q') { S.ui.vaxQ = el.value; save(); render(); }
+  if (a === 'note-q') { S.ui.noteQ = el.value; save(); render(); }
+  if (a === 'note-draft') { S.ui.noteDraft = el.value; save(); }
+});
+document.addEventListener('change', e => {
+  const el = e.target, a = el.dataset.actChange;
+  if (el.dataset.bind) { if (el.type === 'date') render(); else if (/^settings\./.test(el.dataset.bind)) setTimeout(render, 300); return; }   // dates re-render once the picker closes
+  if (!a) return;
+  const f = S.flow;
+  switch (a) {
+    case 'prep': f.prep = f.prep || {}; f.prep[el.dataset.i] = el.checked; break;
+    case 'choose-site': return chooseSite(el.value);
+    case 'sym': f.sym = el.value; break;
+    case 'pick-box': { const b = rxBoxOptions()[+el.value]; if (b) f.pen = {gtin:b.gtin, lot:b.lot, expiry:b.expiry, serial:b.serial}; break; }
+    case 'hold-reason': { const d = holdDraft(); d.reasons = el.checked ? [...new Set([...d.reasons, el.value])] : d.reasons.filter(r => r !== el.value); break; }
+    case 'hold-adv': holdDraft().advisedBy = el.value; break;
+    case 'toggle': S.settings[el.dataset.key] = el.checked; if (el.checked && el.dataset.key === 'sheetSync') syncAll(); break;
+    case 'recur-pick': S.ui.recur = +el.value; break;
+    case 'recur-date': S.ui.recurDate = el.value; break;
+    case 'note-q4r': S.ui.noteQ4R = el.checked; break;
+    case 'trav': S.travel.checked[el.dataset.id] = el.checked; markDirty(); break;
+  }
+  save(); render();
+});
+function chooseSite(site) {
+  const f = S.flow; f.site = site; f.siteMode = site === suggestedSite() ? 'suggested' : 'manual'; save(); render();
+  if (site === lastSite()) showModal(`<h2>Same site as last time</h2><p>Your last injection was also in the <b>${esc(site)}</b>. Rotating sites helps prevent irritation and lumps. If you still want to use it, inject at least 3 cm from the last spot.</p>
+    <div class="row"><button class="btn" data-act="modal-close">Keep this site</button><button class="btn ghost" data-act="pick-site" data-site="${esc(suggestedSite())}">Use ${esc(suggestedSite())}</button></div>`);
+}
+
+/* ---------- click actions ---------- */
+const A = {
+  nav: el => go(el.dataset.to),
+  back: () => { if (history.length > 1 && lastRoute !== 'home') history.back(); else go('home'); },
+  'modal-bg': (el, e) => { if (e.target === el) closeModal(); },
+  'modal-close': () => closeModal(),
+  'hide-install': () => { S.ui.hideInstall = true; save(); render(); },
+  'flow-start': () => { unlockAudio(); S.flow = {step:'check', answers:{}, pen:{}, startedAt:Date.now()}; save(); render(); window.scrollTo(0, 0); },
+  ans: el => { S.flow.answers[el.dataset.i] = el.dataset.v; save(); render(); },
+  'flow-stop': () => { S.flow.step = 'stop'; save(); render(); window.scrollTo(0, 0); },
+  'flow-next': el => { unlockAudio(); S.flow.step = el.dataset.to; if (el.dataset.to === 'site' && !S.flow.site) { S.flow.site = suggestedSite(); S.flow.siteMode = 'suggested'; } save(); render(); window.scrollTo(0, 0); },
+  'flow-cancel': () => {
+    const logged = S.flow && S.flow.injId;
+    if (!confirm(logged ? 'Leave the guided process? Your injection is already logged.' : 'Cancel this injection? Nothing will be logged.')) return;
+    stopAlarm(); S.flow = null; save(); go('home');
+  },
+  'flow-hold': () => {
+    const reasons = [...new Set(CHECKS.filter((c, i) => S.flow.answers[i] === 'n').map(c => c.r))];
+    S.drafts.hold = {doseDate:todayISO(), reasons, details:'Health check before injection: ' + CHECKS.filter((c, i) => S.flow.answers[i] === 'n').map(c => '“No” to: ' + c.t).join(' '), advisedBy:'', advisedOther:'', clinicInformed:'', plannedRestart:'', restartedOn:''};
+    S.flow = null; S.ui.holdSaved = null; save(); go('hold');
+  },
+  'warm-start': () => {
+    unlockAudio(); S.flow.warmStart = Date.now(); S.flow.warmEnd = Date.now() + WARM_MS; S.flow.warmDone = false; S.flow.warmAck = false; save(); render();
+    if (S.settings.useShortcut && S.settings.shortcutName) setTimeout(() => { location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(S.settings.shortcutName); }, 300);
+  },
+  'timer-cal': el => { const end = el.dataset.kind === 'warm' ? S.flow.warmEnd : S.flow.monEnd;
+    openICS([{start:new Date(end), mins:5, title:el.dataset.kind === 'warm' ? 'Amgevita pen ready' : 'Amgevita 30-min check', desc:'Open eekBeek to continue.'}], 'timer'); },
+  ack: el => { stopAlarm(); closeModal(); S.flow[el.dataset.kind + 'Ack'] = true; S.flow[el.dataset.kind + 'Done'] = true; save(); render(); window.scrollTo(0, 0); },
+  'mon-early': () => { if (!confirm('Stop the 30-minute check early and answer the symptom question now?')) return; S.flow.monDone = true; S.flow.monAck = true; save(); render(); },
+  'pick-site': el => { closeModal(); chooseSite(el.dataset.site); },
+  'site-confirm': () => { if (!S.flow.site) S.flow.site = suggestedSite(); S.flow.step = 'inject'; save(); render(); window.scrollTo(0, 0); },
+  'inject-done': () => {
+    unlockAudio(); const f = S.flow, p = f.pen || {};
+    const rec = {id:uid(), ts:Date.now(), date:todayISO(), time:nowHM(), site:f.site, siteMode:f.siteMode || 'suggested', gtin:p.gtin || '', lot:p.lot || '', expiry:p.expiry || '', serial:p.serial || '', raw:p.raw || '', symptoms:'Not recorded', symptomText:'', notes:f.problem ? 'Problem: ' + f.problem : ''};
+    S.injections.push(rec); syncRec('inj', rec);
+    Object.assign(f, {injId:rec.id, injDate:rec.date, injTime:rec.time, monEnd:Date.now() + MON_MS, monDone:false, monAck:false, step:'monitor'});
+    save(); render(); window.scrollTo(0, 0); toast('Injection logged');
+    if (S.settings.useShortcut && S.settings.shortcutName) setTimeout(() => { location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(S.settings.shortcutName); }, 300);
+  },
+  'sym-save': () => {
+    const f = S.flow, rec = S.injections.find(i => i.id === f.injId);
+    if (rec) { rec.symptoms = f.sym; rec.symptomText = f.sym === 'Yes' ? (f.symText || '') : ''; syncRec('inj', rec); }
+    f.step = 'done'; save(); render(); window.scrollTo(0, 0); maybeAutoBackup('injection');
+  },
+  'flow-finish': () => { S.flow = null; save(); go('home'); },
+  'cal-ics': el => openICS(CAL[el.dataset.k], el.dataset.k === 'dose' ? 'next-dose' : el.dataset.k),
+  scan: el => startScan(el.dataset.target),
+  'rx-pens': el => { S.drafts.rx.pens = +el.dataset.n; save(); render(); },
+  'rx-addbox': () => { rxDraft().boxes.push({gtin:'', lot:'', expiry:'', serial:''}); save(); render(); },
+  'rx-delbox': el => { rxDraft().boxes.splice(+el.dataset.i, 1); save(); render(); },
+  'rx-save': () => {
+    const d = rxDraft();
+    if (!isValidISO(d.date) || !(+d.pens > 0)) return toast('Enter the date and number of pens');
+    const rec = {id:uid(), ts:Date.now(), date:d.date, pensBefore:+d.pensBefore || 0, pens:+d.pens, base:d.base, boxes:d.boxes.filter(b => b.gtin || b.lot || b.expiry), supplyEnd:d.supplyEnd, reminderDate:d.reminderDate, notes:d.notes || ''};
+    S.prescriptions.push(rec); syncRec('rx', rec); S.drafts.rx = null; S.ui.rxSaved = rec.id; save(); render(); window.scrollTo(0, 0); toast('Collection saved');
+  },
+  'rx-dismiss': () => { S.ui.rxSaved = null; save(); render(); },
+  'hold-inf': el => { holdDraft().clinicInformed = el.dataset.v; save(); render(); },
+  'hold-save': () => {
+    const d = holdDraft();
+    const rec = {id:uid(), doseDate:d.doseDate, reasons:d.reasons.join('; '), details:d.details, advisedBy:d.advisedBy === 'Other' ? (d.advisedOther || 'Other') : d.advisedBy, clinicInformed:d.clinicInformed, plannedRestart:d.plannedRestart, restartedOn:d.restartedOn, loggedAt:new Date().toISOString()};
+    S.holds.push(rec); syncRec('hold', rec); S.drafts.hold = null; S.ui.holdSaved = rec.id; save(); render(); window.scrollTo(0, 0); toast('Held dose logged');
+  },
+  'hold-dismiss': () => { S.ui.holdSaved = null; save(); render(); },
+  'life-toggle': (el, e) => { e.preventDefault(); S.ui.lifeOpen = S.ui.lifeOpen === el.dataset.topic ? null : el.dataset.topic; save(); render(); },
+  'life-kind': el => { const seg = el.closest('.seg'); $$('button', seg).forEach(b => b.classList.toggle('on', b === el)); },
+  'life-add': el => {
+    const id = el.dataset.topic, inp = $('#add-' + id), text = (inp.value || '').trim(); if (!text) return toast('Type a tip first');
+    const kind = $(`.seg[data-topic="${id}"] button.on`).dataset.k;
+    const list = clone(lifeList(id)); list.push({id:uid(), text, kind, def:false}); S.lifestyle[id] = list; markDirty(); save(); render(); toast('Tip added');
+  },
+  'life-del': el => {
+    const id = el.dataset.topic, list = clone(lifeList(id)), it = list.find(x => x.id === el.dataset.id);
+    if (!it || !confirm(`Remove this tip?\n\n“${it.text}”`)) return;
+    S.lifestyle[id] = list.filter(x => x.id !== el.dataset.id); markDirty(); save(); render();
+  },
+  'life-restore': el => {
+    const id = el.dataset.topic, list = clone(lifeList(id)), have = new Set(list.map(x => x.id));
+    const defs = lifeDefaults(LIFE.find(t => t.id === id)), missing = defs.filter(d => !have.has(d.id));
+    if (!missing.length) return toast('All default tips are already here');
+    S.lifestyle[id] = [...defs.filter(d => have.has(d.id) || missing.includes(d)), ...list.filter(x => !x.def)]; markDirty(); save(); render(); toast(`${missing.length} tip${missing.length > 1 ? 's' : ''} restored`);
+  },
+  'note-new': el => { S.ui.noteDraft = el.dataset.text || ''; save(); go('notes'); },
+  'note-save': () => {
+    const text = ($('#noteText').value || '').trim(); if (!text) return toast('Write something first');
+    const rec = {id:uid(), date:todayISO(), time:nowHM(), kind:S.ui.noteQ4R ? 'Question for review' : 'Note', text};
+    S.notes.push(rec); syncRec('notes', rec); S.ui.noteDraft = ''; S.ui.noteQ4R = false; save(); render(); toast('Note saved');
+  },
+  'note-filter': el => { S.ui.noteFilter = el.dataset.k; save(); render(); },
+  'logs-tab': el => { S.ui.logTab = el.dataset.tab; save(); go('logs'); },
+  edit: el => openEditor(el.dataset.tab, el.dataset.id),
+  'add-row': el => openEditor(el.dataset.tab, null),
+  'edit-save': el => saveEditor(el.dataset.tab, el.dataset.id),
+  'edit-del': el => {
+    const tab = el.dataset.tab, list = TABS[tab].list(), i = list.findIndex(r => r.id === el.dataset.id);
+    if (i < 0 || !confirm('Delete this record? This cannot be undone.')) return;
+    const [rec] = list.splice(i, 1); syncRec(tab, rec, 'delete'); save(); closeModal(); render(); toast('Deleted');
+  },
+  'export-xlsx': () => downloadBlob(buildXLSX(false), `eekBeek-Logs-${todayISO()}.xlsx`),
+  restore: () => $('#restoreInput').click(),
+  'backup-share': async el => {
+    el.disabled = true; el.textContent = 'Encrypting…';
+    try { await downloadBlob(await protectedXLSX(S.settings.backupPassword), backupName()); }
+    catch (e) { alert('Could not make the backup: ' + e.message); }
+    render();
+  },
+  'backup-now': () => sendBackup('manual'),
+  'home-edit': el => { S.ui.editHome = el.dataset.v === '1'; save(); render(); },
+  'tile-w': el => { S.ui.tileLayout = Object.assign({}, S.ui.tileLayout, {[el.dataset.id]:el.dataset.v}); save(); render(); },
+  'tile-reset': () => { S.ui.tileLayout = {}; save(); render(); toast('Layout reset'); },
+  info: el => { const [t, h] = INFO[el.dataset.k]; showModal(`<h2>${esc(t)}</h2>${h}<button class="btn block" data-act="modal-close" style="margin-top:8px">OK</button>`); },
+  theme: el => { S.settings.theme = el.dataset.v; save(); applyTheme(); render(); },
+  'enter-test': () => { if (!confirm('Start practice mode? Timers become 20 seconds and everything you do is kept separately from your real logs.')) return; localStorage.setItem(MODE_KEY, 'test'); location.href = location.pathname + '#/home'; location.reload(); },
+  'exit-test': () => { localStorage.removeItem(MODE_KEY); location.href = location.pathname + '#/home'; location.reload(); },
+  'pw-show': el => { S.ui.show = S.ui.show || {}; S.ui.show[el.dataset.k] = !S.ui.show[el.dataset.k]; save(); render(); },
+  gen: el => {
+    if (S.settings.scriptToken && !confirm('Make a new TOKEN? You must also paste it into your script and redeploy, or the connection stops working.')) return;
+    const b = crypto.getRandomValues(new Uint8Array(24)); S.settings.scriptToken = OfficeCrypto.b64(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    S.ui.show = Object.assign(S.ui.show || {}, {'settings.scriptToken':true}); save(); render(); toast('New TOKEN created: copy it into your script');
+  },
+  'copy-token': async () => { try { await navigator.clipboard.writeText(S.settings.scriptToken); toast('TOKEN copied'); } catch (e) { toast('Copy failed: tap Show and copy it by hand'); } },
+  'trav-toggle': (el, e) => { e.preventDefault(); S.ui.travOpen = S.ui.travOpen === el.dataset.sec ? 'none' : el.dataset.sec; save(); render(); },
+  'trav-add': el => { const inp = $('#tadd-' + el.dataset.sec), t = (inp.value || '').trim(); if (!t) return toast('Type an item first');
+    S.travel.custom.push({id:uid(), sec:el.dataset.sec, text:t}); S.ui.travOpen = el.dataset.sec; markDirty(); save(); render(); },
+  'trav-del': el => { S.travel.custom = S.travel.custom.filter(c => c.id !== el.dataset.id); delete S.travel.checked[el.dataset.id]; markDirty(); save(); render(); },
+  'trav-reset': () => { if (!confirm('Clear all ticks for a new trip? Your own added items stay.')) return; S.travel.checked = {}; save(); render(); },
+  'life-open': el => { S.ui.lifeOpen = el.dataset.topic; save(); go('life'); },
+  'flare-log': () => showModal(`<h2>Log a flare</h2>
+    <label class="f">Started on</label><input type="date" id="flDate" value="${todayISO()}">
+    <label class="f">Pain right now: <span id="flPainV">5</span>/10</label><input type="range" id="flPain" min="0" max="10" value="5" oninput="document.getElementById('flPainV').textContent=this.value">
+    <label class="f">Morning stiffness (minutes)</label><input type="number" id="flStiff" inputmode="numeric" min="0" placeholder="e.g. 60">
+    <label class="f">Where?</label>${FLARE.areas.map(a => `<label class="opt"><input type="checkbox" class="flArea" value="${esc(a)}"><span>${esc(a)}</span></label>`).join('')}
+    <label class="f">What might have triggered it, and what helped?</label><textarea id="flNote"></textarea>
+    <div class="row" style="margin-top:12px"><button class="btn" data-act="flare-save">Save</button><button class="btn ghost" data-act="modal-close">Cancel</button></div>`),
+  'flare-save': () => {
+    const areas = $$('.flArea').filter(x => x.checked).map(x => x.value), d = $('#flDate').value || todayISO();
+    const text = [`Flare started ${fmtDate(d)} · pain ${$('#flPain').value}/10`, $('#flStiff').value ? `Morning stiffness ${$('#flStiff').value} min` : '', areas.length ? 'Where: ' + areas.join(', ') : '', $('#flNote').value.trim()].filter(Boolean).join('\n');
+    const rec = {id:uid(), date:d, time:nowHM(), kind:'Flare', text}; S.notes.push(rec); syncRec('notes', rec); save(); closeModal(); render(); toast('Flare logged');
+    if (areas.some(a => a.startsWith('Eyes'))) alert('Eye symptoms (red, painful, light-sensitive) need a same-day eye check. Please arrange it today.');
+  },
+  notif: async () => { try { const p = await Notification.requestPermission(); if (p === 'granted') notify('Notifications are on', 'You’ll see an alert when a timer finishes.'); } catch (e) {} render(); },
+  'sync-all': () => { syncAll(); toast('Sending all records…'); },
+  reset: () => { if (confirm(TEST ? 'Erase all PRACTICE data?' : 'Erase ALL logs, notes and settings on this phone?') && confirm('Are you sure? Save a backup first if you might need it.')) { localStorage.removeItem(KEY); S = load(); go('home'); } },
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const fn = A[el.dataset.act]; if (!fn) return;
+  if (el.tagName === 'BUTTON' || el.tagName === 'SUMMARY') e.preventDefault();
+  fn(el, e);
+});
+
+/* ---------- generic record editor ---------- */
+function openEditor(tab, id) {
+  const t = TABS[tab], rec = id ? t.list().find(r => r.id === id) : {};
+  if (id && !rec) return;
+  const fld = ([k, label, type, opts]) => {
+    const v = getVal(tab, rec, k);
+    if (type === 'textarea') return `<label class="f">${esc(label)}</label><textarea data-ed="${k}">${esc(v)}</textarea>`;
+    if (type === 'select') return `<label class="f">${esc(label)}</label><select data-ed="${k}"><option value=""></option>${opts.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    return `<label class="f">${esc(label)}</label><input type="${type}" data-ed="${k}" value="${esc(v)}">`;
+  };
+  showModal(`<h2>${id ? 'Edit' : 'Add'} — ${esc(t.name)}</h2>${t.cols.map(fld).join('')}
+    <div class="row" style="margin-top:14px"><button class="btn" data-act="edit-save" data-tab="${tab}" data-id="${id || ''}">Save</button>${id ? `<button class="btn bad" data-act="edit-del" data-tab="${tab}" data-id="${id}">Delete</button>` : ''}<button class="btn ghost" data-act="modal-close">Cancel</button></div>`);
+}
+function saveEditor(tab, id) {
+  const t = TABS[tab]; let rec = id ? t.list().find(r => r.id === id) : null;
+  if (!rec) { rec = {id:uid()}; t.list().push(rec); }
+  for (const [k, , type] of t.cols) { const el = $(`[data-ed="${k}"]`); if (el) setVal(tab, rec, k, type === 'number' ? +el.value || 0 : el.value); }
+  if (tab === 'rx' && !rec.supplyEnd && rec.date) rec.supplyEnd = addDays(rec.date, (+rec.pens || 0) * 14);
+  syncRec(tab, rec); save(); closeModal(); render(); toast('Saved');
+}
+
+/* =========================================================================
+   INIT
+   ========================================================================= */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+applyTheme(); render(); flushSync(); maybeAutoBackup();
+</script>
+</body>
+</html>
