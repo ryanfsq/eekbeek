@@ -1,6 +1,6 @@
 /* eekBeek service worker: offline cache + calendar (.ics) responder.
    Bump CACHE when you change any app file so phones pick up the update. */
-const CACHE = 'eekbeek-v1.2.0';
+const CACHE = 'eekbeek-v1.3.0';
 const SHELL = ['./', './index.html', './officecrypto.js', './manifest.webmanifest', './icons/spine-mark.png', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

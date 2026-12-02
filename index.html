@@ -162,6 +162,25 @@ details.acc>.in{padding:0 16px 14px}
   padding:10px 16px;border-radius:12px;font-size:15px;z-index:60;transition:transform .25s;max-width:90vw;opacity:0;visibility:hidden}
 #toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
 [hidden]{display:none!important}
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .7s ease,visibility .7s}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+#splash .sp-mark{width:64px;height:132px;background:var(--logo);-webkit-mask:url(icons/spine-mark.png) center/contain no-repeat;mask:url(icons/spine-mark.png) center/contain no-repeat;
+  opacity:0;transform:translateY(10px);animation:spIn .8s .1s ease-out forwards}
+#splash .sp-name{font-family:var(--serif);font-size:44px;font-weight:700;letter-spacing:-.01em;color:var(--ink);opacity:0;transform:translateY(8px);animation:spIn .8s .35s ease-out forwards}
+@keyframes spIn{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash .sp-mark,#splash .sp-name{animation-duration:.01s}}
+.btn.xl{font-size:20px;font-weight:800;min-height:58px;letter-spacing:.01em}
+.btn.okb{background:var(--ok);color:#fff}
+:root[data-theme=dark] .btn.okb{color:#062012}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.okb{color:#062012}}
+.yesall{border:2px solid var(--ok);background:var(--ok-soft)}
+.yesall.on{background:var(--ok-soft);border-color:var(--ok)}
+.guide{background:color-mix(in srgb,var(--card) var(--card-a),transparent)}
+.guide ol{padding-left:20px;margin:0}.guide li{margin:6px 0}
+.guide h3{font-size:15px;margin:12px 0 4px;color:var(--pri-text)}
+.tbl.big{max-height:62vh;overflow:auto}
+tr.hl td{background:var(--ok-soft)}
+.logbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}.logbar .btn{white-space:nowrap;flex:none}
 .figure{display:block;margin:0 auto;max-width:260px;width:100%}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .kv>div{min-width:0}
@@ -177,6 +196,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="sp-mark"></div><div class="sp-name">eekBeek</div></div>
 <div id="app"></div>
 <div id="modal-root"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -191,7 +211,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
    unless Google Sheets copy or e-mailed backups are switched on in Settings.
    ========================================================================= */
 const APP_NAME = 'eekBeek';
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const MODE_KEY = 'eekbeek-mode';
 // Practice mode (Settings, or ?test=1): 20-second timers and a SEPARATE practice data store.
 const TEST = /[?&]test=1/.test(location.search) || localStorage.getItem(MODE_KEY) === 'test';
@@ -360,7 +380,7 @@ const LIFE = [
   'Check the hotel room has a fridge; request one in advance.',
   'Bring a small travel sharps container.',
   'Plan dose dates around the trip; carry a spare dose only if the clinic agrees.']},
- {id:'work', name:'At work: hospital physiotherapist', items:[
+ {id:'work', name:'At work', items:[
   'Tell occupational health you are immunosuppressed; ask about the policy for staff on biologics.',
   'Strict standard precautions with every patient; full PPE as per isolation signage.',
   'Where possible, avoid patients with suspected TB, chickenpox, disseminated shingles, measles, or flu/COVID, or wear an N95.',
@@ -1097,7 +1117,7 @@ P.home = () => {
     ['side','Side Effects','Common and serious', I.alert],['vax','Vaccinations','What you can and can’t have', I.shield],
     ['pause','Pause Injection','When not to inject', I.pause],['flare','Flare Action Plan','When symptoms flare up', I.flame],
     ['travel','Travelling','Packing list and pen care', I.plane],['notes','Notes','Your own notes', I.note],
-    ['logs','My Logs (spreadsheet)','Injection, prescription and hold-dose logs', I.table]];
+    ['logs','My Logs','Injection, prescription and hold-dose logs', I.table]];
   const edit = !!S.ui.editHome, widths = tileWidths(tiles.map(t => t[0]));
   const backupWarn = S.settings.emailBackup && S.backup.status && S.backup.status.startsWith('Backup failed') ? `<div class="note n-warn"><b>Backup not sent</b>${esc(S.backup.status.replace('Backup failed: ', ''))}</div>` : '';
   return shell(APP_NAME, `
@@ -1115,7 +1135,7 @@ P.home = () => {
                   : `<button class="${cl}" data-act="nav" data-to="${to}"><span class="ic">${ic}</span><div><b>${esc(t)}</b><br><span>${esc(s)}</span></div></button>`; }).join('')}</div>
     ${edit ? `<div class="row" style="margin-bottom:12px"><button class="btn" data-act="home-edit" data-v="0">Done</button><button class="btn ghost" data-act="tile-reset">Reset to default</button></div>`
            : `<div class="row" style="margin-bottom:12px"><button class="btn ghost block" data-act="home-edit" data-v="1">Customise layout</button></div>`}
-    <div class="row"><a class="btn ghost block" href="tel:995">${I.phone} Emergency: 995</a></div>`, true);
+`, true);
 };
 
 /* ---------- TAKE INJECTION FLOW ---------- */
@@ -1142,6 +1162,7 @@ P.inject = () => {
 function flowCheck(f) {
   const a = f.answers || {}, all = CHECKS.every((c, i) => a[i] === 'y'), anyNo = CHECKS.some((c, i) => a[i] === 'n');
   return `<div class="card"><h2>Am I well enough to inject today?</h2><p class="muted small">Answer every question. You can only continue if every answer is “Yes”.</p></div>
+    <label class="opt yesall ${all ? 'on' : ''}"><input type="checkbox" data-act-change="yes-all" ${all ? 'checked' : ''}><span><b>Yes to all</b><br><span class="small muted">I’ve read every statement below and all of them are true for me today.</span></span></label>
     ${CHECKS.map((c, i) => `<div class="yn"><p>${esc(c.t)}</p>${c.h ? `<p class="h">${esc(c.h)}</p>` : ''}
       <div class="row"><button class="ynb y ${a[i] === 'y' ? 'on' : ''}" data-act="ans" data-i="${i}" data-v="y">Yes</button><button class="ynb n ${a[i] === 'n' ? 'on' : ''}" data-act="ans" data-i="${i}" data-v="n">No</button></div></div>`).join('')}
     ${anyNo ? `<div class="note n-bad"><b>Do not inject today.</b>Contact your rheumatologist or the rheumatology clinic before your next dose.</div><button class="btn bad block" data-act="flow-stop">What should I do now?</button>` : ''}
@@ -1180,6 +1201,7 @@ function rxBoxOptions() {
 }
 function flowPrepare(f) {
   const pen = f.pen || {}, expired = isValidISO(pen.expiry) && pen.expiry < todayISO(), opts = rxBoxOptions();
+  const missing = [!String(pen.gtin || '').trim() && 'box barcode', !String(pen.lot || '').trim() && 'lot number', !isValidISO(pen.expiry) && 'expiry date'].filter(Boolean);
   return `<div class="card"><h2>Take the carton out of the fridge</h2><ol style="padding-left:20px;margin:6px 0 0">
       <li>Take the carton containing the pen out of the refrigerator.</li>
       <li><b>Keep the pen inside its carton</b> while it warms up: the carton protects it from light.</li>
@@ -1190,7 +1212,8 @@ function flowPrepare(f) {
       <div id="scanStatus"></div>
       ${opts.length ? `<label class="f">…or pick a box from your prescription log</label><select data-act-change="pick-box"><option value="">Choose a box</option>${opts.map((b, i) => `<option value="${i}">Lot ${esc(b.lot || '?')} · exp ${esc(b.expiry || '?')}</option>`).join('')}</select>` : ''}
       ${penFields(pen, 'flow.pen')}</div>
-    <button class="btn block" data-act="flow-next" data-to="warm" ${expired ? 'disabled' : ''}>Next: let the pen warm up</button>`;
+    ${missing.length && !expired ? `<p class="small muted" style="text-align:center;margin:0 0 8px">Fill in the ${missing.join(', ').replace(/, ([^,]*)$/, ' and $1')} to continue.</p>` : ''}
+    <button class="btn block" data-act="flow-next" data-to="warm" ${expired || missing.length ? 'disabled' : ''}>Next: let the pen warm up</button>`;
 }
 function flowWarm(f) {
   if (!f.warmEnd) return `<div class="card"><h2>Let the pen warm up in its carton</h2><p>Leave the pen <b>inside its closed carton</b> on a flat surface at room temperature, out of direct sunlight. Don’t open the carton or take the pen out yet.</p>
@@ -1229,19 +1252,21 @@ function flowSite(f) {
     <button class="btn block" data-act="site-confirm">Confirm site</button>`;
 }
 function flowInject(f) {
-  const sec = (t, items) => `<div class="card"><h2>${t}</h2><ol style="padding-left:20px;margin:4px 0 0">${items.map(x => `<li style="margin:6px 0">${x}</li>`).join('')}</ol></div>`;
-  return `<div class="note n-ok"><b>Ready to inject: ${esc(f.site)}</b>Work through each section in order.</div>
-    ${sec('1. Prepare the site', ['Wash your hands with soap and water.','Clean the site with an alcohol swab and let it air-dry fully (wet alcohol stings).','Optional: hold a cloth-wrapped ice pack on the site for 1–2 minutes to numb it.'])}
-    ${sec('2. Prepare the pen', ['Take the pen out of its carton now.','Check the expiry date on the pen.','Check the liquid in the window: clear and colourless to pale yellow. Small air bubbles are fine.','Do <b>not</b> use it if the liquid is cloudy, discoloured or has particles, or if the pen looks damaged. Never shake the pen.','Pull the yellow cap straight off <b>only when you are ready</b>. Do not recap it or touch the needle guard.'])}
-    ${sec('3. Inject', ['Gently stretch or pinch the skin at the site.','Place the pen at 90°, flat against the skin.','Push the pen firmly onto the skin, then press the blue start button. A click means it has started.','Keep holding firmly for about <b>15 seconds</b>, until the window turns fully yellow.','Lift the pen straight off.'])}
-    ${sec('4. After the injection', ['Press a cotton ball or gauze on the spot. <b>Do not rub.</b>','Apply a plaster if needed.','Wear loose clothing over the site.'])}
-    ${sec('5. Dispose of the pen', ['Drop the pen straight into the sharps container.','Never recap, bend or remove the needle; the needle guard locks after use.','Seal and dispose of the container when it is about ¾ full; tape the lid shut. Never put sharps in the blue recycling bin.'])}
+  const list = items => `<ol style="padding-left:20px;margin:4px 0 0">${items.map(x => `<li style="margin:6px 0">${x}</li>`).join('')}</ol>`;
+  const fold = (t, items) => `<details class="acc"><summary>${t}<span class="small muted" style="font-weight:400;margin-left:auto;margin-right:8px">tap to show</span></summary><div class="in">${list(items)}</div></details>`;
+  return `<div class="note n-ok"><b>Ready to inject: ${esc(f.site)}</b>Work through each section in order. Tap a section to show its steps.</div>
+    ${fold('1. Prepare the site', ['Wash your hands with soap and water.','Clean the site with an alcohol swab and let it air-dry fully (wet alcohol stings).','Optional: hold a cloth-wrapped ice pack on the site for 1–2 minutes to numb it.'])}
+    ${fold('2. Prepare the pen', ['Take the pen out of its carton now.','Check the expiry date on the pen.','Check the liquid in the window: clear and colourless to pale yellow. Small air bubbles are fine.','Do <b>not</b> use it if the liquid is cloudy, discoloured or has particles, or if the pen looks damaged. Never shake the pen.','Pull the yellow cap straight off <b>only when you are ready</b>. Do not recap it or touch the needle guard.'])}
+    <div class="card"><h2>3. Inject, then care for the site</h2>
+      <h3 style="margin-top:4px">Inject</h3>${list(['Gently stretch or pinch the skin at the site.','Place the pen at 90°, flat against the skin.','Push the pen firmly onto the skin, then press the blue start button. A click means it has started.','Keep holding firmly for about <b>15 seconds</b>, until the window turns fully yellow.','Lift the pen straight off.'])}
+      <h3>Straight after</h3>${list(['Press a cotton ball or gauze on the spot. <b>Do not rub.</b>','Apply a plaster if needed.','Wear loose clothing over the site.'])}</div>
+    ${fold('4. Dispose of the pen', ['Drop the pen straight into the sharps container.','Never recap, bend or remove the needle; the needle guard locks after use.','Seal and dispose of the container when it is about ¾ full; tape the lid shut. Never put sharps in the blue recycling bin.'])}
     <details class="acc"><summary>Something went wrong?</summary><div class="in">
       <div class="note n-warn"><b>Pen looks faulty before injecting?</b>Cloudy liquid, particles or damage: don’t use it. Keep it for the pharmacy, take another carton out (it needs its own warm-up) and restart from Prepare.</div>
       <div class="note n-warn"><b>Window not fully yellow, or liquid leaked out?</b>Do not inject a second pen. Call the clinic or pharmacy.</div>
       <label class="f">Describe what happened (saved in the log)</label><textarea data-bind="flow.problem" placeholder="e.g. window only half yellow">${esc(f.problem)}</textarea>
       ${contactButtons()}</div></details>
-    <button class="btn block" data-act="inject-done">Injection complete</button>`;
+    <button class="btn block xl" data-act="inject-done">Injection Complete</button>`;
 }
 function flowMonitor(f) {
   const emerg = `<div class="note n-bad"><b>Call 995 now if you get</b>swelling of the face, lips, tongue or throat; trouble breathing or swallowing; wheeze; widespread hives; or faintness.<div class="row" style="margin-top:8px"><a class="btn bad" href="tel:995">Call 995</a></div></div>`;
@@ -1264,7 +1289,7 @@ function flowMonitor(f) {
 }
 function flowDone(f) {
   const due = addDays(f.injDate, 14), stock = penStock();
-  return `<div class="note n-ok"><b>All done, ${esc(S.settings.name || '')}.</b>Your injection has been logged.</div>
+  return `<div class="note n-ok"><b>Well done, ${esc(S.settings.name || '')}!</b>Your injection has been logged.</div>
     <div class="card">${statRow('Injected', `${esc(fmtShort(f.injDate))} ${esc(f.injTime)}`)}${statRow('Site', esc(f.site))}
       ${statRow('Lot / expiry', `${esc(f.pen && f.pen.lot || '—')} / ${esc(f.pen && f.pen.expiry || '—')}`)}${statRow('Symptoms at 30 min', esc(f.sym || '—'))}
       ${statRow('Next dose due', esc(fmtDate(due)))}${statRow('Next site', esc(suggestedSite()))}</div>
@@ -1273,7 +1298,8 @@ function flowDone(f) {
     ${stock !== null && stock <= 1 ? `<div class="note n-warn"><b>Time to collect</b>${stock} pen${stock === 1 ? '' : 's'} left: collect your next prescription now so a dose is always in hand. <a href="#/rx">Prescription Log</a></div>` : ''}
     <div class="card small"><b>Over the next 48 hours</b><ul class="dots"><li>Watch the site. Cold compress if sore; don’t rub.</li><li>See a doctor the same day if redness spreads beyond about 5 cm or worsens after 48 h, or there is pus, red streaks or fever.</li></ul>
       <button class="btn sm sec" data-act="nav" data-to="site" style="margin-top:8px">Injection site care</button></div>
-    <button class="btn block" data-act="flow-finish">Finish</button>`;
+    <button class="btn sec block" data-act="flow-log" style="margin-bottom:10px">${I.table} Go to log</button>
+    <button class="btn block xl okb" data-act="flow-finish">Finish</button>`;
 }
 
 /* ---------- PRESCRIPTION LOG ---------- */
@@ -1466,23 +1492,23 @@ P.travel = () => {
 P.logs = () => {
   const tab = S.ui.logTab || 'inj', t = TABS[tab], recs = [...t.list()].sort((a, b) => ((b.date || b.doseDate || '') + (b.time || '')).localeCompare((a.date || a.doseDate || '') + (a.time || '')));
   const wrapKeys = ['symptomText', 'notes', 'boxesText', 'details', 'reasons', 'text'];
-  const s = S.settings;
+  const s = S.settings, hl = S.ui.hlRow; if (hl) { S.ui.hlRow = null; save(); }
+  const bstat = !s.emailBackup ? 'auto backup off' : (S.backup.status || '').startsWith('Backup failed') ? 'last backup failed' : S.backup.lastAt ? 'backed up ' + new Date(S.backup.lastAt).toLocaleDateString('en-SG', {day:'numeric', month:'short'}) : 'not backed up yet';
   return shell('My Logs', `
     <div class="tabs">${Object.entries(TABS).map(([k, v]) => `<button class="${k === tab ? 'on' : ''}" data-act="logs-tab" data-tab="${k}">${esc(v.name)} (${v.list().length})</button>`).join('')}</div>
-    ${recs.length ? `<div class="tbl"><table><thead><tr>${t.cols.map(c => `<th>${esc(c[1])}</th>`).join('')}</tr></thead><tbody>
-      ${recs.map(r => `<tr data-act="edit" data-tab="${tab}" data-id="${r.id}">${t.cols.map(c => { const v = getVal(tab, r, c[0]); return `<td class="${wrapKeys.includes(c[0]) ? 'wrapcell' : ''}">${esc(c[2] === 'date' && isValidISO(v) ? fmtShort(v) : v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
-      <p class="small muted">Tap a row to edit or delete it. Swipe sideways to see every column.</p>` : `<p class="muted" style="text-align:center;margin:30px 0">Nothing logged here yet.</p>`}
-    <button class="btn sec block" style="margin-bottom:10px" data-act="add-row" data-tab="${tab}">Add a row by hand</button>
-    <div class="card"><h2>Spreadsheet</h2><p class="small muted" style="margin-top:0">Your logs are kept inside the app on this phone. This button builds a fresh Excel file from them (tabs: Injection Log, Prescription Log, Hold Dose, Notes), which you can open in Excel or Numbers, or save to Files.</p>
-      <button class="btn block" data-act="export-xlsx">${I.table} Open / share as Excel file</button>
-      ${s.sheetUrl ? `<a class="btn sec block" style="margin-top:10px" href="${esc(s.sheetUrl)}" target="_blank" rel="noopener">Open my Google Sheet ↗</a>` : ''}
-      ${s.sheetSync && s.scriptUrl ? `<p class="small muted" style="margin-bottom:0">Google Sheet copy is on${S.syncQueue.length ? ` · ${S.syncQueue.length} change(s) waiting to send` : ' · up to date'}.</p>` : ''}</div>
-    <div class="card"><h2>Backup</h2>
-      <p class="small muted" style="margin-top:0">A backup is a password-protected Excel file containing everything in the app. It opens in Excel or Numbers with the password, and can be restored into eekBeek on any phone.</p>
-      ${s.emailBackup ? `<div class="status">Automatic e-mail backups are on. ${esc(S.backup.status || 'No backup sent yet.')}</div>` : `<div class="status">Automatic e-mail backups are off. Turn them on in Settings.</div>`}
-      <div class="row" style="margin-top:10px"><button class="btn" data-act="backup-share" ${s.backupPassword ? '' : 'disabled'}>${I.lock} Save / e-mail a protected backup</button></div>
+    ${recs.length ? `<div class="tbl big"><table><thead><tr>${t.cols.map(c => `<th>${esc(c[1])}</th>`).join('')}</tr></thead><tbody>
+      ${recs.map(r => `<tr data-act="edit" data-tab="${tab}" data-id="${r.id}" class="${r.id === hl ? 'hl' : ''}">${t.cols.map(c => { const v = getVal(tab, r, c[0]); return `<td class="${wrapKeys.includes(c[0]) ? 'wrapcell' : ''}">${esc(c[2] === 'date' && isValidISO(v) ? fmtShort(v) : v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`
+      : `<div class="card" style="text-align:center"><p class="muted" style="margin:18px 0">Nothing logged here yet.</p></div>`}
+    <div class="logbar" style="margin-top:8px"><span class="small muted">${recs.length ? 'Tap a row to edit · swipe sideways for more columns' : ''}</span><button class="btn sm ghost" data-act="add-row" data-tab="${tab}">+ Add row</button></div>
+    <div class="row" style="margin:6px 0 12px"><button class="btn" data-act="export-xlsx">${I.table} Open as Excel file</button>
+      ${s.sheetUrl ? `<a class="btn sec" href="${esc(s.sheetUrl)}" target="_blank" rel="noopener">Google Sheet ↗</a>` : ''}</div>
+    <details class="acc" ${S.ui.logMore ? 'open' : ''}><summary data-act="logs-more">Backup and restore <span class="chip" style="margin-left:auto;margin-right:8px">${esc(bstat)}</span></summary><div class="in">
+      <p class="small muted" style="margin-top:0">Your logs live inside the app on this phone. “Open as Excel file” builds a fresh copy each time. A backup is the same spreadsheet locked with your backup password, and can be restored into eekBeek on any phone.</p>
+      ${s.emailBackup ? `<div class="status">${esc(S.backup.status || 'No backup sent yet.')}</div>` : ''}
+      ${s.sheetSync && s.scriptUrl ? `<div class="status">Google Sheet copy is on${S.syncQueue.length ? ` · ${S.syncQueue.length} change(s) waiting` : ' · up to date'}.</div>` : ''}
+      <div class="row" style="margin-top:10px"><button class="btn sec" data-act="backup-share" ${s.backupPassword ? '' : 'disabled'}>${I.lock} Save / e-mail a protected backup</button></div>
       ${s.backupPassword ? '' : '<p class="small muted">Set a backup password in Settings first.</p>'}
-      <div class="row" style="margin-top:10px"><button class="btn ghost" data-act="restore">Restore from a backup</button></div></div>`);
+      <div class="row" style="margin-top:10px"><button class="btn ghost" data-act="restore">Restore from a backup</button></div></div></details>`);
 };
 
 /* ---------- SETTINGS ---------- */
@@ -1569,7 +1595,7 @@ function setPath(path, value) {
   for (let i = 0; i < parts.length - 1; i++) { const k = parts[i]; if (o[k] == null) o[k] = /^\d+$/.test(parts[i + 1]) ? [] : {}; o = o[k]; }
   o[parts[parts.length - 1]] = value;
 }
-const RERENDER_ON = /^(drafts\.rx\.(pens|pensBefore))$/;
+const RERENDER_ON = /^(drafts\.rx\.(pens|pensBefore)|flow\.pen\.(gtin|lot))$/;
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.dataset.bind) {
@@ -1591,6 +1617,7 @@ document.addEventListener('change', e => {
   const f = S.flow;
   switch (a) {
     case 'prep': f.prep = f.prep || {}; f.prep[el.dataset.i] = el.checked; break;
+    case 'yes-all': f.answers = el.checked ? Object.fromEntries(CHECKS.map((c, i) => [i, 'y'])) : {}; break;
     case 'choose-site': return chooseSite(el.value);
     case 'sym': f.sym = el.value; break;
     case 'pick-box': { const b = rxBoxOptions()[+el.value]; if (b) f.pen = {gtin:b.gtin, lot:b.lot, expiry:b.expiry, serial:b.serial}; break; }
@@ -1655,6 +1682,8 @@ const A = {
     f.step = 'done'; save(); render(); window.scrollTo(0, 0); maybeAutoBackup('injection');
   },
   'flow-finish': () => { S.flow = null; save(); go('home'); },
+  'logs-more': (el, e) => { e.preventDefault(); S.ui.logMore = !S.ui.logMore; save(); render(); },
+  'flow-log': () => { S.ui.hlRow = S.flow && S.flow.injId; S.ui.logTab = 'inj'; S.flow = null; save(); go('logs'); },
   'cal-ics': el => openICS(CAL[el.dataset.k], el.dataset.k === 'dose' ? 'next-dose' : el.dataset.k),
   scan: el => startScan(el.dataset.target),
   'rx-pens': el => { S.drafts.rx.pens = +el.dataset.n; save(); render(); },
@@ -1788,6 +1817,8 @@ function saveEditor(tab, id) {
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 applyTheme(); render(); flushSync(); maybeAutoBackup();
+// splash: hold briefly so the logo animation plays, then fade into the landing page
+setTimeout(() => { const sp = $('#splash'); if (!sp) return; sp.classList.add('hide'); setTimeout(() => sp.remove(), 900); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1400);
 </script>
 </body>
 </html>
